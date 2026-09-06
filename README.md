@@ -7,7 +7,7 @@
 [![Compliance](https://img.shields.io/badge/UIDAI-Verhoeff%20Checksum-green?style=flat-square)]()
 [![Status](https://img.shields.io/badge/Deployment-Production%20Ready-emerald?style=flat-square)]()
 
-**CarCentric** is an enterprise-grade automotive intelligence platform delivering real-time vehicle forensics, certified pre-delivery inspections (PDI), and automated field technician dispatching. The platform standardizes used-car condition verification through digital diagnostic tools, algorithmic risk scoring, and tamper-resistant digital dossiers.
+**CarCentric** is an on-demand vehicle forensic platform engineered to book certified inspectors, auto-assign local technicians directly to dealerships and seller lots, and expose hidden damages, structural compromises, and mechanical defects before you buy any **pre-owned car**. By replacing guesswork with real-time OBD-II diagnostics, electronic paint micrometer mapping, and tamper-resistant digital vehicle dossiers, CarCentric protects pre-owned car buyers against undisclosed flood, accident, and odometer fraud.
 
 ---
 
