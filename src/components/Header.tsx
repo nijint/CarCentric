@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
+import BrandLogo from '@/components/BrandLogo';
 
 export default function Header() {
   const pathname = usePathname();
@@ -21,19 +22,7 @@ export default function Header() {
       <div className="h-20 w-full px-gutter-desktop flex items-center justify-between gap-space-md">
         {/* Brand Logo */}
         <div className="flex items-center gap-space-lg">
-          <Link href="/" className="flex items-center gap-space-sm group">
-            <div className="w-9 h-9 rounded-lg bg-primary-container flex items-center justify-center text-on-primary-container font-headline-sm font-bold shadow-sm">
-              CC
-            </div>
-            <div className="flex flex-col">
-              <span className="font-headline-sm text-headline-sm text-on-surface tracking-tight uppercase group-hover:text-primary transition-colors">
-                CarCentric
-              </span>
-              <span className="font-label-mono-sm text-[10px] text-on-surface-variant uppercase tracking-wider">
-                Forensic Vehicle Audit
-              </span>
-            </div>
-          </Link>
+          <BrandLogo size="md" showSubtitle={true} />
 
           <div className="hidden xl:flex items-center gap-space-xs px-space-sm py-space-xxs bg-surface-container rounded-full text-on-surface-variant font-label-mono-sm text-[11px]">
             <span className="material-symbols-outlined text-primary text-[14px]">shuffle</span>

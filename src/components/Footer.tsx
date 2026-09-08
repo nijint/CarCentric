@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import BrandLogo from '@/components/BrandLogo';
 
 export default function Footer() {
   return (
@@ -6,12 +7,7 @@ export default function Footer() {
       <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-space-xl">
         {/* Col 1 */}
         <div className="flex flex-col gap-space-sm md:col-span-1">
-          <div className="flex items-center gap-space-xs">
-            <div className="w-8 h-8 rounded bg-primary-container text-on-primary-container font-bold flex items-center justify-center text-sm">
-              CC
-            </div>
-            <span className="font-headline-sm text-lg text-on-surface font-bold">CarCentric</span>
-          </div>
+          <BrandLogo size="sm" showSubtitle={true} href="/" />
           <p className="font-body-sm text-sm text-on-surface-variant">
             India&apos;s independent forensic vehicle verification &amp; mechanical audit platform. 210+ verification vectors for complete peace of mind.
           </p>
