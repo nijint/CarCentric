@@ -35,10 +35,14 @@ function DashboardContent() {
   const { user } = useAuth();
   const isBuyer = user?.role === 'buyer';
 
-  // Strict role guard: Inspectors visiting client dashboard get redirected to inspector hub
+  // Strict role guard: Admins and Inspectors visiting client dashboard get redirected to their portals
   useEffect(() => {
-    if (user && user.role === 'inspector') {
-      router.replace('/inspector-portal');
+    if (user) {
+      if (user.role === 'admin') {
+        router.replace('/admin');
+      } else if (user.role === 'inspector') {
+        router.replace('/inspector-portal');
+      }
     }
   }, [user, router]);
 
@@ -124,6 +128,20 @@ function DashboardContent() {
     return true;
   });
 
+  // Prevent flashing client portal if user is admin or inspector
+  if (user && (user.role === 'admin' || user.role === 'inspector')) {
+    return (
+      <div className="w-full min-h-screen bg-surface flex items-center justify-center">
+        <div className="p-space-xl bg-surface-container-lowest rounded-2xl border border-outline-variant/30 flex flex-col items-center gap-3 shadow-md">
+          <span className="material-symbols-outlined text-primary text-[32px] animate-spin">sync</span>
+          <span className="font-label-mono-sm text-xs text-on-surface-variant font-bold">
+            Redirecting to {user.role === 'admin' ? 'Operations Command Center' : 'Inspector Terminal'}...
+          </span>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="w-full min-h-screen bg-surface py-space-xl px-gutter-desktop">
       <div className="max-w-7xl mx-auto flex flex-col gap-space-lg">
@@ -148,16 +166,14 @@ function DashboardContent() {
           </div>
         )}
 
-        {/* Unauthenticated / Non-buyer Alert */}
-        {!isBuyer && (
+        {/* Unauthenticated Alert */}
+        {!user && (
           <div className="bg-amber-50 border border-amber-300 rounded-xl p-space-md flex flex-col md:flex-row items-start md:items-center justify-between gap-space-md">
             <div className="flex items-center gap-space-sm">
               <span className="material-symbols-outlined text-amber-800 text-[28px]">account_circle</span>
               <div className="flex flex-col">
                 <strong className="font-headline-sm text-sm text-amber-950 font-bold">
-                  {user
-                    ? `Logged in as ${user.name} (${user.role}). Client inspections are tied to your personal buyer account.`
-                    : 'Sign in to view your requested inspections & download forensic dossiers.'}
+                  Sign in to view your requested inspections &amp; download forensic dossiers.
                 </strong>
                 <span className="font-body-sm text-xs text-amber-800">
                   Clients get unedited 210-point audit reports, micrometer paint charts, and OBD logs.

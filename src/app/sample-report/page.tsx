@@ -59,11 +59,15 @@ export default function SampleReportPage() {
               </>
             ) : (
               <Link
-                href="/dashboard"
+                href={user?.role === 'admin' ? '/admin' : user?.role === 'inspector' ? '/inspector-portal' : '/dashboard'}
                 className="px-4 py-2 bg-primary-container text-on-primary-container font-headline-sm text-xs font-bold rounded-lg hover:bg-primary transition-colors whitespace-nowrap shadow-sm flex items-center gap-1.5"
               >
-                <span className="material-symbols-outlined text-[16px]">dashboard</span>
-                <span>Go to My Dashboard</span>
+                <span className="material-symbols-outlined text-[16px]">
+                  {user?.role === 'admin' ? 'admin_panel_settings' : user?.role === 'inspector' ? 'engineering' : 'dashboard'}
+                </span>
+                <span>
+                  {user?.role === 'admin' ? 'Operations Center' : user?.role === 'inspector' ? 'Inspector Terminal' : 'Go to My Dashboard'}
+                </span>
               </Link>
             )}
           </div>

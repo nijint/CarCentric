@@ -100,6 +100,21 @@ function DossierContent() {
   const router = useRouter();
   const { user } = useAuth();
 
+  const isBackToAdmin = user?.role === 'admin';
+  const isBackToInspector = user?.role === 'inspector';
+
+  const backUrl = isBackToAdmin
+    ? '/admin'
+    : isBackToInspector
+    ? '/inspector-portal'
+    : '/dashboard';
+
+  const backLabel = isBackToAdmin
+    ? 'Back to Operations Command Center'
+    : isBackToInspector
+    ? 'Back to Inspector Portal'
+    : 'Back to My Vehicle Dashboard';
+
   const [activeTab, setActiveTab] = useState<'overview' | 'paint' | 'obd' | 'chassis' | 'photos'>('overview');
   const [order, setOrder] = useState<OrderData | null>(null);
   const [loading, setLoading] = useState(Boolean(orderId));
@@ -192,15 +207,15 @@ function DossierContent() {
         <h2 className="font-headline-md text-xl font-bold text-on-surface">Inspection Dossier Not Found</h2>
         <p className="font-body-sm text-xs text-on-surface-variant max-w-md">
           {orderId
-            ? `We could not locate an inspection record for Reference "${orderId}". Please check your buyer dashboard.`
-            : 'No inspection reference was provided. Please select a booking from your dashboard.'}
+            ? `We could not locate an inspection record for Reference "${orderId}". Please check your portal.`
+            : 'No inspection reference was provided. Please select an order from your portal.'}
         </p>
         <div className="flex items-center gap-3 pt-2">
           <Link
-            href="/dashboard"
+            href={backUrl}
             className="px-5 py-2.5 bg-primary text-on-primary font-headline-sm text-xs font-bold rounded-lg hover:bg-primary-container hover:text-on-primary-container transition-colors shadow-sm"
           >
-            Back to My Dashboard
+            {backLabel}
           </Link>
           <Link
             href="/book"
@@ -337,16 +352,16 @@ function DossierContent() {
     <div className="w-full min-h-screen bg-surface py-space-xl px-gutter-desktop">
       <div className="max-w-7xl mx-auto flex flex-col gap-space-lg">
 
-        {/* Top Breadcrumbs & Client Navigation */}
+        {/* Top Breadcrumbs & Role-Aware Navigation */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-outline-variant/30 pb-3 text-xs font-label-mono-sm">
           <Link
-            href="/dashboard"
+            href={backUrl}
             className="text-on-surface-variant hover:text-primary transition-colors flex items-center gap-1.5 font-semibold group"
           >
             <span className="material-symbols-outlined text-[18px] group-hover:-translate-x-0.5 transition-transform">
               arrow_back
             </span>
-            <span>Back to My Buyer Dashboard</span>
+            <span>{backLabel}</span>
           </Link>
 
           <div className="flex items-center gap-2">
@@ -396,10 +411,10 @@ function DossierContent() {
                     <span>{copiedLink ? 'Link Copied!' : 'Share Track URL'}</span>
                   </button>
                   <Link
-                    href="/dashboard"
+                    href={backUrl}
                     className="px-4 py-2 bg-primary-container text-on-primary-container font-headline-sm text-xs font-bold rounded-lg hover:bg-primary transition-colors shadow-xs"
                   >
-                    View All My Orders
+                    {isBackToAdmin ? 'Operations Command Center' : isBackToInspector ? 'Inspector Terminal' : 'View All My Orders'}
                   </Link>
                 </div>
               </div>
