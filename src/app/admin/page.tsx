@@ -299,6 +299,30 @@ export default function AdminPortalPage() {
     }
   };
 
+  const handleDeleteOrder = async (orderId: string, orderNo: string, vehicleName: string) => {
+    if (!confirm(`Are you sure you want to permanently delete order ${orderNo} (${vehicleName}) from the database?`)) {
+      return;
+    }
+
+    try {
+      const res = await fetch('/api/orders/delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ orderId }),
+      });
+
+      const json = await res.json();
+      if (json.success) {
+        setOrders((prev) => prev.filter((o) => o.id !== orderId));
+        setDispatchMessage(`Order ${orderNo} (${vehicleName}) deleted successfully.`);
+      } else {
+        alert(json.error || 'Failed to delete order.');
+      }
+    } catch (err: any) {
+      alert('Network error while deleting order.');
+    }
+  };
+
   const handleSignOut = async () => {
     await signOut();
     router.push('/admin/login');
@@ -918,6 +942,13 @@ export default function AdminPortalPage() {
                               >
                                 Tool
                               </Link>
+                              <button
+                                onClick={() => handleDeleteOrder(ord.id, ord.orderNo, ord.vehicleName)}
+                                className="px-2 py-1 bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 rounded text-[11px] font-bold transition-colors"
+                                title="Delete Order from Database"
+                              >
+                                Delete
+                              </button>
                             </div>
                           </td>
                         </tr>

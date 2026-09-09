@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import PricingTiers from '@/components/PricingTiers';
 
 export default function HomePage() {
   return (
@@ -184,7 +185,7 @@ export default function HomePage() {
                 href="/sample-report"
                 className="w-full text-center py-2.5 bg-primary-container text-on-primary-container font-headline-sm text-sm font-bold rounded-lg hover:bg-primary transition-colors flex items-center justify-center gap-2"
               >
-                <span>View Complete Live Dossier</span>
+                <span>Sample Report Preview</span>
                 <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
               </Link>
             </div>
@@ -383,114 +384,7 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-space-lg">
-            {/* Standard Tier */}
-            <div className="bg-surface-container-lowest rounded-xl border border-outline-variant/40 p-space-lg flex flex-col justify-between gap-space-md shadow-sm">
-              <div className="flex flex-col gap-space-xs">
-                <span className="font-label-mono-sm text-xs text-on-surface-variant uppercase font-bold">HATCHBACK &amp; SEDAN</span>
-                <h3 className="font-headline-md text-2xl font-bold text-on-surface">Standard Inspection</h3>
-                <div className="flex items-baseline gap-1 py-2">
-                  <span className="text-3xl font-bold font-label-mono-lg text-on-surface">₹1,499</span>
-                  <span className="text-xs text-on-surface-variant">/ vehicle audit</span>
-                </div>
-                <ul className="flex flex-col gap-2 font-body-sm text-xs text-on-surface-variant pt-2">
-                  <li className="flex items-center gap-2">
-                    <span className="material-symbols-outlined text-emerald-600 text-base">check_circle</span>
-                    Full 210-Point Mechanical Checklist
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <span className="material-symbols-outlined text-emerald-600 text-base">check_circle</span>
-                    Paint Depth Micrometer Scan
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <span className="material-symbols-outlined text-emerald-600 text-base">check_circle</span>
-                    Standard OBD Diagnostic ECU Scan
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <span className="material-symbols-outlined text-emerald-600 text-base">check_circle</span>
-                    Vahan RTO Title &amp; Challan Check
-                  </li>
-                </ul>
-              </div>
-              <Link
-                href="/book?tier=standard"
-                className="w-full text-center py-2.5 bg-surface-container-high text-on-surface font-bold text-sm rounded-lg hover:bg-surface-container-highest transition-colors"
-              >
-                Select Standard
-              </Link>
-            </div>
-
-            {/* Pro Tier (Featured) */}
-            <div className="bg-surface-container-lowest rounded-xl border-2 border-primary p-space-lg flex flex-col justify-between gap-space-md shadow-lg relative">
-              <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary text-on-primary font-label-mono-sm text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full">
-                MOST POPULAR FOR SUVS &amp; TURBOS
-              </div>
-              <div className="flex flex-col gap-space-xs pt-2">
-                <span className="font-label-mono-sm text-xs text-primary uppercase font-bold">COMPREHENSIVE DIAGNOSTIC</span>
-                <h3 className="font-headline-md text-2xl font-bold text-on-surface">Diagnostic Pro Audit</h3>
-                <div className="flex items-baseline gap-1 py-2">
-                  <span className="text-4xl font-bold font-label-mono-lg text-primary">₹2,999</span>
-                  <span className="text-xs text-on-surface-variant">/ vehicle audit</span>
-                </div>
-                <ul className="flex flex-col gap-2 font-body-sm text-xs text-on-surface-variant pt-2">
-                  <li className="flex items-center gap-2">
-                    <span className="material-symbols-outlined text-emerald-600 text-base">check_circle</span>
-                    Everything in Standard Tier
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <span className="material-symbols-outlined text-emerald-600 text-base">check_circle</span>
-                    Deep ECU Flash History &amp; Tamper Check
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <span className="material-symbols-outlined text-emerald-600 text-base">check_circle</span>
-                    Underbody Hydraulic Lift / Ramp Inspection
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <span className="material-symbols-outlined text-emerald-600 text-base">check_circle</span>
-                    Inspector 15-min Live Video Call Report Walkthrough
-                  </li>
-                </ul>
-              </div>
-              <Link
-                href="/book?tier=pro"
-                className="w-full text-center py-2.5 bg-primary-container text-on-primary-container font-bold text-sm rounded-lg hover:bg-primary transition-colors shadow-md shadow-primary/20"
-              >
-                Book Diagnostic Pro
-              </Link>
-            </div>
-
-            {/* Supercar / Luxury Tier */}
-            <div className="bg-surface-container-lowest rounded-xl border border-outline-variant/40 p-space-lg flex flex-col justify-between gap-space-md shadow-sm">
-              <div className="flex flex-col gap-space-xs">
-                <span className="font-label-mono-sm text-xs text-on-surface-variant uppercase font-bold">GERMAN &amp; LUXURY IMPORTS</span>
-                <h3 className="font-headline-md text-2xl font-bold text-on-surface">Luxury &amp; Import Audit</h3>
-                <div className="flex items-baseline gap-1 py-2">
-                  <span className="text-3xl font-bold font-label-mono-lg text-on-surface">₹5,999</span>
-                  <span className="text-xs text-on-surface-variant">/ vehicle audit</span>
-                </div>
-                <ul className="flex flex-col gap-2 font-body-sm text-xs text-on-surface-variant pt-2">
-                  <li className="flex items-center gap-2">
-                    <span className="material-symbols-outlined text-emerald-600 text-base">check_circle</span>
-                    BMW / Mercedes / Audi / Porsche Specialized Scan
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <span className="material-symbols-outlined text-emerald-600 text-base">check_circle</span>
-                    Air Suspension &amp; Transmission Telemetry
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <span className="material-symbols-outlined text-emerald-600 text-base">check_circle</span>
-                    Master Technician (10+ yrs exp) Lead Audit
-                  </li>
-                </ul>
-              </div>
-              <Link
-                href="/book?tier=luxury"
-                className="w-full text-center py-2.5 bg-surface-container-high text-on-surface font-bold text-sm rounded-lg hover:bg-surface-container-highest transition-colors"
-              >
-                Select Luxury Audit
-              </Link>
-            </div>
-          </div>
+          <PricingTiers />
         </div>
       </section>
 
