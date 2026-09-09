@@ -408,7 +408,7 @@ export default function HomePage() {
               Inspector Portal
             </Link>
             <Link
-              href="/onboarding"
+              href="/inspector/register"
               className="px-space-md py-space-xs bg-primary text-on-primary font-bold text-xs rounded-lg hover:bg-primary-container transition-colors"
             >
               Apply as Inspector

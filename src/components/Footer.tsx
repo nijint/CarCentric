@@ -33,7 +33,7 @@ export default function Footer() {
           <Link href="/field-workspace" className="font-body-sm text-sm hover:text-primary transition-colors">
             Field Technician Console
           </Link>
-          <Link href="/onboarding" className="font-body-sm text-sm hover:text-primary transition-colors">
+          <Link href="/inspector/register" className="font-body-sm text-sm hover:text-primary transition-colors">
             Join as Certified Inspector
           </Link>
         </div>
