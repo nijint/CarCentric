@@ -129,15 +129,6 @@ export default function BrandLogo({
           >
             Centric
           </span>
-
-          {/* Precision Hex / Focal Dot Accent */}
-          <svg
-            className="w-2.5 h-2.5 text-[#D04A02] fill-current ml-1 -mt-2 shrink-0"
-            viewBox="0 0 10 10"
-            aria-hidden="true"
-          >
-            <polygon points="5,0 9.3,2.5 9.3,7.5 5,10 0.7,7.5 0.7,2.5" />
-          </svg>
         </div>
 
         {/* Subtitle Badge & Independent Verification */}

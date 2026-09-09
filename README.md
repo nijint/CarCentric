@@ -48,6 +48,49 @@
 
 ---
 
+## 🔄 How It Works (End-to-End Pipeline)
+
+CarCentric connects car buyers, certified diagnostic technicians, and central dispatch in a seamless 5-stage verification workflow:
+
+```
+[ Buyer Books Audit ] ──► [ Proximity Auto-Dispatch ] ──► [ GPS On-Site Arrival ] ──► [ 210-Point Live Audit ] ──► [ Forensic Dossier Unlocked ]
+        │                               │                              │                           │                              │
+  Vehicle & Location            Matches Nearest Active          GPS Timestamp & Pin       OBD-II Scan, Paint Depth,       Health Score, Risk Rating,
+     Coordinates                     Specialist                   Logged via Mobile         Photographic Evidence          & Fair-Market Valuation
+```
+
+### 1. 📅 Order Placement & Location Pinning (Buyer)
+* The buyer specifies the pre-owned vehicle details (Make, Model, Year, Fuel/Transmission) and the exact inspection location (dealership, private seller residence, or commercial lot).
+* Selects the preferred audit window (Today / Scheduled) and inspection tier (Standard Pre-Purchase Inspection or Comprehensive Pre-Delivery Inspection).
+* The booking engine records the order with initial status `BOOKED`.
+
+### 2. ⚡ Proximity-Based Auto-Assignment (Central Engine)
+* The platform's dispatch engine instantly queries active, certified technicians filtered by city sector and GPS service radius.
+* Evaluates technician availability, active workload, and qualification level to automatically assign the optimal lead inspector.
+* Dispatches instantaneous notifications with seller coordinates, vehicle target info, and scheduled inspection window.
+
+### 3. 📍 Geolocation Check-In & Arrival (Field Inspector)
+* The assigned specialist travels to the seller or dealership premises.
+* Upon arrival, the inspector taps **"I Have Reached the Location"** on the mobile Field Workspace.
+* The system captures live GPS coordinates and verifies geographical proximity to the booked address, advancing the order status to `IN_PROGRESS` and updating the buyer's live tracker.
+
+### 4. 🔍 210-Point Forensic Physical Audit (Field Workspace)
+The technician interrogates the vehicle across four rigorous diagnostic domains:
+* **Digital Paint Micrometer Mapping:** Measures coating depth across all body panels (bonnet, pillars, aprons, doors, quarter panels) in microns ($\mu\text{m}$) to detect hidden body filler, repainted surfaces, or structural cut-and-weld accident repairs.
+* **OBD-II Diagnostic Interrogation:** Connects directly to the vehicle ECU to scan all electronic modules (Engine, Transmission, ABS/ESP, Airbag/SRS) for active faults, pending DTC codes, and mileage tampering.
+* **Underbody & Mechanical Stress Test:** Physical hoist/jack inspection of suspension bushings, steering rack play, transmission fluid condition, and underbody corrosion.
+* **Photographic Evidence Vault:** Real-time upload of high-resolution images tagged to specific defect categories and severity levels.
+
+### 5. 📊 Forensic Dossier & Negotiation Advisory (Buyer)
+* Once the audit is finalized, the buyer unlocks the complete dossier via instant online payment (UPI, Credit/Debit card) or verified cash settlement.
+* The interactive dossier reveals:
+  * **Unified Health Score (0–100):** Algorithmic overall grade factoring structural integrity, mechanical wear, and electrical health.
+  * **Paint Depth Heatmap:** Visual 3D/panel view showing factory vs. repainted vs. accidental panels.
+  * **ECU Fault Code Disclosures:** Layman-friendly explanations of all detected engine and sensor faults.
+  * **Negotiation Leverage Calculator:** Estimated immediate repair costs and recommended price counter-offers based on discovered flaws.
+
+---
+
 ## 🚀 Core Platform Capabilities
 
 ### 1. Certified Vehicle Dossier & Risk Engine
