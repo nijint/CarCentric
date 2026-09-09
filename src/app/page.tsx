@@ -166,6 +166,122 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* How It Works - Simplified Language for Every Car Buyer */}
+      <section id="how-it-works" className="w-full py-space-3xl px-gutter-desktop bg-surface border-b border-outline-variant/30">
+        <div className="max-w-7xl mx-auto flex flex-col gap-space-2xl">
+          {/* Section Heading */}
+          <div className="flex flex-col gap-space-xs text-center max-w-2xl mx-auto">
+            <span className="font-label-mono-sm text-xs font-bold text-primary uppercase tracking-widest">
+              SIMPLE 3-STEP PROCESS
+            </span>
+            <h2 className="font-headline-lg text-3xl md:text-4xl font-bold text-on-surface">
+              How CarCentric Works
+            </h2>
+            <p className="font-body-md text-on-surface-variant text-base">
+              You pick the car. We inspect it on-site with forensic diagnostic equipment before you wire any money to the seller.
+            </p>
+          </div>
+
+          {/* 3 Step Cards Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-space-lg relative">
+            {/* Step 1 */}
+            <div className="bg-surface-container-lowest p-space-xl rounded-2xl border border-outline-variant/40 shadow-sm flex flex-col gap-space-md relative hover:shadow-md hover:border-primary/40 transition-all">
+              <div className="flex items-center justify-between">
+                <div className="w-14 h-14 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
+                  <span className="material-symbols-outlined text-[30px]">touch_app</span>
+                </div>
+                <span className="font-label-mono-lg text-2xl font-bold text-outline-variant">
+                  01
+                </span>
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <span className="font-label-mono-sm text-xs font-bold text-primary uppercase tracking-wider">
+                  STEP 1 • 2 MINUTES
+                </span>
+                <h3 className="font-headline-sm text-xl font-bold text-on-surface">
+                  Book Online &amp; Share Location
+                </h3>
+                <p className="font-body-sm text-sm text-on-surface-variant leading-relaxed">
+                  Enter the vehicle model and the seller&apos;s city and contact details. We inspect cars anywhere—private driveways, local dealerships, Spinny hubs, or OLX sellers.
+                </p>
+              </div>
+            </div>
+
+            {/* Step 2 */}
+            <div className="bg-surface-container-lowest p-space-xl rounded-2xl border border-outline-variant/40 shadow-sm flex flex-col gap-space-md relative hover:shadow-md hover:border-primary/40 transition-all">
+              <div className="flex items-center justify-between">
+                <div className="w-14 h-14 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
+                  <span className="material-symbols-outlined text-[30px]">engineering</span>
+                </div>
+                <span className="font-label-mono-lg text-2xl font-bold text-outline-variant">
+                  02
+                </span>
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <span className="font-label-mono-sm text-xs font-bold text-primary uppercase tracking-wider">
+                  STEP 2 • ON-SITE AUDIT
+                </span>
+                <h3 className="font-headline-sm text-xl font-bold text-on-surface">
+                  Specialist Inspects the Vehicle
+                </h3>
+                <p className="font-body-sm text-sm text-on-surface-variant leading-relaxed">
+                  Our certified diagnostic engineer travels directly to the car. Equipped with paint depth gauges, OBD scanners, and mechanical testers, they check over 210 points.
+                </p>
+              </div>
+            </div>
+
+            {/* Step 3 */}
+            <div className="bg-surface-container-lowest p-space-xl rounded-2xl border border-outline-variant/40 shadow-sm flex flex-col gap-space-md relative hover:shadow-md hover:border-primary/40 transition-all">
+              <div className="flex items-center justify-between">
+                <div className="w-14 h-14 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
+                  <span className="material-symbols-outlined text-[30px]">verified</span>
+                </div>
+                <span className="font-label-mono-lg text-2xl font-bold text-outline-variant">
+                  03
+                </span>
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <span className="font-label-mono-sm text-xs font-bold text-primary uppercase tracking-wider">
+                  STEP 3 • DELIVERED IN 3 HOURS
+                </span>
+                <h3 className="font-headline-sm text-xl font-bold text-on-surface">
+                  Get Your Digital Dossier &amp; Verdict
+                </h3>
+                <p className="font-body-sm text-sm text-on-surface-variant leading-relaxed">
+                  Receive a clear digital report on your phone complete with accidental damage history, repaint scans, computer fault codes, photos, and a clear buy or skip verdict.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Quick Call to Action Banner inside How It Works */}
+          <div className="bg-surface-container-low rounded-2xl border border-outline-variant/30 p-space-lg flex flex-col sm:flex-row items-center justify-between gap-space-md text-center sm:text-left">
+            <div className="flex flex-col">
+              <span className="font-headline-sm text-base font-bold text-on-surface">
+                Ready to verify a used car before buying?
+              </span>
+              <span className="font-body-sm text-xs text-on-surface-variant">
+                Same-day specialist dispatch available across Bengaluru, Delhi-NCR, Mumbai, Pune, Hyderabad, and Kochi.
+              </span>
+            </div>
+            <div className="flex items-center gap-space-sm flex-shrink-0">
+              <Link
+                href="/book"
+                className="px-space-lg py-2.5 bg-primary text-white font-headline-sm text-sm font-bold rounded-lg hover:bg-primary-container transition-colors shadow-sm"
+              >
+                Book Inspection Now
+              </Link>
+              <Link
+                href="/sample-report"
+                className="px-space-md py-2.5 bg-surface-container-lowest text-on-surface font-headline-sm text-sm font-semibold rounded-lg border border-outline-variant/40 hover:bg-surface-container transition-colors"
+              >
+                Sample Report
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* 210-Point Inspection Pillars Section */}
       <section className="w-full py-space-3xl px-gutter-desktop bg-surface-container-low border-b border-outline-variant/30">
         <div className="max-w-7xl mx-auto flex flex-col gap-space-xl">

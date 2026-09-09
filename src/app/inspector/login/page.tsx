@@ -77,7 +77,7 @@ function InspectorLoginContent() {
                 FIELD TECHNICIAN ACCESS
               </span>
               <span className="px-2 py-0.5 rounded text-[10px] font-label-mono-sm font-bold bg-surface-container text-on-surface-variant border border-outline-variant/30 uppercase">
-                Supabase Auth v2
+                Enterprise Verified Portal
               </span>
             </div>
             <h1 className="font-headline-md text-2xl font-bold text-on-surface">Field Inspector Sign In</h1>

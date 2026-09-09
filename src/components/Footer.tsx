@@ -24,9 +24,6 @@ export default function Footer() {
           <Link href="/book" className="font-body-sm text-sm hover:text-primary transition-colors">
             Book Inspection Flow
           </Link>
-          <Link href="/sample-report" className="font-body-sm text-sm hover:text-primary transition-colors">
-            Sample Audit Dossier
-          </Link>
           <Link href="/dashboard" className="font-body-sm text-sm hover:text-primary transition-colors">
             Client Buyer Portal
           </Link>

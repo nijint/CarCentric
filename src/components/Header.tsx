@@ -41,7 +41,7 @@ export default function Header() {
             </div>
           </div>
 
-          {/* Dynamic Desktop Nav Links - STRICT ROLE SEGREGATION */}
+          {/* Dynamic Desktop Nav Links - Role-Tailored */}
           <nav className="hidden lg:flex items-center gap-space-xs">
             {/* ================= GUEST NAV ================= */}
             {!user && (
@@ -55,18 +55,6 @@ export default function Header() {
                   }`}
                 >
                   Home
-                </Link>
-
-                <Link
-                  href="/sample-report"
-                  className={`px-space-sm py-space-xs font-body-md text-sm rounded-lg transition-colors flex items-center gap-1.5 ${
-                    pathname === '/sample-report' || pathname === '/report'
-                      ? 'bg-primary-container text-on-primary-container font-bold'
-                      : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
-                  }`}
-                >
-                  <span className="material-symbols-outlined text-[16px]">troubleshoot</span>
-                  <span>Sample Report</span>
                 </Link>
 
                 <Link
@@ -139,18 +127,6 @@ export default function Header() {
                   <span className="material-symbols-outlined text-[16px]">add_circle</span>
                   <span>Book Inspection</span>
                 </Link>
-
-                <Link
-                  href="/sample-report"
-                  className={`px-space-sm py-space-xs font-body-md text-sm rounded-lg transition-colors flex items-center gap-1.5 ${
-                    pathname === '/sample-report' || pathname === '/report'
-                      ? 'bg-primary-container text-on-primary-container font-bold'
-                      : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
-                  }`}
-                >
-                  <span className="material-symbols-outlined text-[16px]">troubleshoot</span>
-                  <span>Sample Report</span>
-                </Link>
               </>
             )}
 
@@ -180,13 +156,6 @@ export default function Header() {
                   <span className="material-symbols-outlined text-[16px]">engineering</span>
                   <span>Field Workspace</span>
                 </Link>
-
-                <Link
-                  href="/sample-report"
-                  className="px-space-sm py-space-xs font-body-md text-sm rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container"
-                >
-                  Sample Report
-                </Link>
               </>
             )}
 
@@ -215,12 +184,6 @@ export default function Header() {
                   className="px-space-sm py-space-xs font-body-md text-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container rounded-lg"
                 >
                   Inspectors
-                </Link>
-                <Link
-                  href="/sample-report"
-                  className="px-space-sm py-space-xs font-body-md text-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container rounded-lg"
-                >
-                  Sample Report
                 </Link>
               </>
             )}
@@ -305,7 +268,7 @@ export default function Header() {
         </div>
       </header>
 
-      {/* Full Mobile Menu Overlay Sheet (ONLY SHOWS USER'S RELEVANT ROLE OPTIONS) */}
+      {/* Full Mobile Menu Overlay Sheet */}
       {isMobileMenuOpen && (
         <div className="lg:hidden fixed inset-x-0 top-16 sm:top-20 bottom-16 z-[95] bg-white overflow-y-auto p-4 pb-12 flex flex-col gap-5 shadow-2xl border-t border-surface-container-high animate-in fade-in slide-in-from-top-2 duration-150">
           
@@ -355,7 +318,7 @@ export default function Header() {
 
           {/* ================= ROLE-SPECIFIC MENU SECTIONS ================= */}
 
-          {/* 1. BUYER MENU (ONLY Client/Buyer options) */}
+          {/* 1. BUYER MENU (Client options only - no sample report clutter) */}
           {isBuyer && (
             <div className="flex flex-col gap-2">
               <span className="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant px-1">
@@ -371,7 +334,7 @@ export default function Header() {
                   <span className="material-symbols-outlined text-[22px] text-primary">dashboard</span>
                   <div className="flex flex-col">
                     <span>My Buyer Dashboard</span>
-                    <span className="text-[11px] font-normal text-on-surface-variant">View ongoing &amp; completed vehicle inspections</span>
+                    <span className="text-[11px] font-normal text-on-surface-variant">View your booked vehicles &amp; inspection updates</span>
                   </div>
                 </div>
                 <span className="material-symbols-outlined text-[18px] text-on-surface-variant">chevron_right</span>
@@ -395,18 +358,6 @@ export default function Header() {
               </Link>
 
               <Link
-                href="/sample-report"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="flex items-center justify-between p-3 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors text-on-surface font-semibold"
-              >
-                <div className="flex items-center gap-3">
-                  <span className="material-symbols-outlined text-[20px] text-primary">troubleshoot</span>
-                  <span>Sample Audit Dossier</span>
-                </div>
-                <span className="text-[11px] text-on-surface-variant font-mono font-medium">210 Points</span>
-              </Link>
-
-              <Link
                 href="/"
                 onClick={() => setIsMobileMenuOpen(false)}
                 className="flex items-center gap-3 p-3 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors text-on-surface font-semibold"
@@ -417,7 +368,7 @@ export default function Header() {
             </div>
           )}
 
-          {/* 2. INSPECTOR MENU (ONLY Inspector options) */}
+          {/* 2. INSPECTOR MENU */}
           {isInspector && (
             <div className="flex flex-col gap-2">
               <span className="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant px-1">
@@ -455,15 +406,6 @@ export default function Header() {
               </Link>
 
               <Link
-                href="/sample-report"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="flex items-center gap-3 p-3 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors text-on-surface font-semibold"
-              >
-                <span className="material-symbols-outlined text-[20px] text-on-surface-variant">troubleshoot</span>
-                <span>Sample Audit Dossier</span>
-              </Link>
-
-              <Link
                 href="/"
                 onClick={() => setIsMobileMenuOpen(false)}
                 className="flex items-center gap-3 p-3 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors text-on-surface font-semibold"
@@ -474,7 +416,7 @@ export default function Header() {
             </div>
           )}
 
-          {/* 3. ADMIN MENU (ONLY Admin options) */}
+          {/* 3. ADMIN MENU */}
           {isAdmin && (
             <div className="flex flex-col gap-2">
               <span className="text-[11px] font-bold uppercase tracking-wider text-amber-900 px-1">
@@ -531,7 +473,7 @@ export default function Header() {
             </div>
           )}
 
-          {/* 4. GUEST MENU (Public & login options only) */}
+          {/* 4. GUEST MENU */}
           {!user && (
             <div className="flex flex-col gap-2">
               <span className="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant px-1">
@@ -553,18 +495,6 @@ export default function Header() {
                 <span className="text-xs bg-primary text-white px-2 py-0.5 rounded-full font-bold">
                   From ₹1,499
                 </span>
-              </Link>
-
-              <Link
-                href="/sample-report"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="flex items-center justify-between p-3 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors text-on-surface font-semibold"
-              >
-                <div className="flex items-center gap-3">
-                  <span className="material-symbols-outlined text-[20px] text-primary">troubleshoot</span>
-                  <span>Sample Audit Dossier</span>
-                </div>
-                <span className="text-[11px] text-on-surface-variant font-mono font-medium">210 Points</span>
               </Link>
 
               <Link
@@ -614,8 +544,8 @@ export default function Header() {
         </div>
       )}
 
-      {/* Persistent Mobile Bottom Navigation Bar (ROLE-TAILORED) */}
-      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-[100] bg-white/95 backdrop-blur-md border-t border-surface-container-high shadow-[0_-2px_10px_rgba(0,0,0,0.06)] px-2 py-1.5 flex items-center justify-around h-16">
+      {/* Persistent Mobile Bottom Navigation Bar (4 CLEAN, SPACIOUS ITEMS) */}
+      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-[100] bg-white/95 backdrop-blur-md border-t border-surface-container-high shadow-[0_-2px_10px_rgba(0,0,0,0.06)] px-3 py-1.5 flex items-center justify-around h-16">
         {/* Item 1: Home */}
         <Link
           href="/"
@@ -627,11 +557,11 @@ export default function Header() {
           <span className="text-[10px] font-medium">Home</span>
         </Link>
 
-        {/* Item 2: Primary Role Action */}
+        {/* Item 2: Primary Action */}
         {isInspector ? (
           <Link
             href="/field-workspace"
-            className={`flex flex-col items-center justify-center py-1 px-3 rounded-xl transition-all shadow-sm ${
+            className={`flex flex-col items-center justify-center py-1 px-4 rounded-xl transition-all shadow-sm ${
               pathname === '/field-workspace'
                 ? 'bg-primary text-white font-bold scale-105'
                 : 'bg-primary-container text-on-primary-container font-bold'
@@ -643,7 +573,7 @@ export default function Header() {
         ) : isAdmin ? (
           <Link
             href="/admin?tab=orders"
-            className={`flex flex-col items-center justify-center py-1 px-3 rounded-xl transition-all shadow-sm ${
+            className={`flex flex-col items-center justify-center py-1 px-4 rounded-xl transition-all shadow-sm ${
               pathname.includes('orders')
                 ? 'bg-amber-800 text-white font-bold scale-105'
                 : 'bg-amber-700 text-white font-bold'
@@ -655,7 +585,7 @@ export default function Header() {
         ) : (
           <Link
             href="/book"
-            className={`flex flex-col items-center justify-center py-1 px-4 rounded-xl transition-all shadow-sm ${
+            className={`flex flex-col items-center justify-center py-1 px-5 rounded-xl transition-all shadow-sm ${
               pathname === '/book'
                 ? 'bg-primary text-white font-bold scale-105'
                 : 'bg-primary-container text-on-primary-container font-bold'
@@ -666,20 +596,7 @@ export default function Header() {
           </Link>
         )}
 
-        {/* Item 3: Sample Report */}
-        <Link
-          href="/sample-report"
-          className={`flex flex-col items-center justify-center py-1 px-3 rounded-lg transition-colors ${
-            pathname === '/sample-report' || pathname === '/report'
-              ? 'text-primary font-bold'
-              : 'text-on-surface-variant hover:text-on-surface'
-          }`}
-        >
-          <span className="material-symbols-outlined text-[22px]">troubleshoot</span>
-          <span className="text-[10px] font-medium">Report</span>
-        </Link>
-
-        {/* Item 4: Role Portal */}
+        {/* Item 3: Role Portal */}
         {isBuyer && (
           <Link
             href="/dashboard"
@@ -728,7 +645,7 @@ export default function Header() {
           </Link>
         )}
 
-        {/* Item 5: Menu Toggle */}
+        {/* Item 4: Menu Toggle */}
         <button
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
           className={`flex flex-col items-center justify-center py-1 px-3 rounded-lg transition-colors ${

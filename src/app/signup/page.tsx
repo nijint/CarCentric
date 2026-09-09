@@ -178,7 +178,7 @@ function SignupContent() {
             className="w-full py-3 bg-primary-container text-on-primary-container font-headline-sm font-bold text-sm rounded-lg hover:bg-primary transition-colors shadow-md shadow-primary/20 flex items-center justify-center gap-2 mt-2 disabled:opacity-50"
           >
             {loading ? (
-              <span>Creating Supabase Account...</span>
+              <span>Creating Secure Account...</span>
             ) : (
               <>
                 <span>Create Buyer Account</span>

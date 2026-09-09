@@ -235,8 +235,9 @@ function DashboardContent() {
 
         {/* List of Inspections or Empty State */}
         {loading ? (
-          <div className="py-16 text-center text-xs font-label-mono-sm text-on-surface-variant">
-            Loading inspections from Supabase...
+          <div className="py-16 text-center text-xs font-label-mono-sm text-on-surface-variant flex flex-col items-center justify-center gap-2">
+            <span className="material-symbols-outlined text-primary text-[24px] animate-spin">sync</span>
+            <span>Loading your vehicle inspections...</span>
           </div>
         ) : filteredInspections.length === 0 ? (
           <div className="bg-surface-container-lowest rounded-2xl border border-outline-variant/40 shadow-xl p-space-2xl flex flex-col items-center justify-center text-center gap-4">

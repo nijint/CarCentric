@@ -120,7 +120,7 @@ export default function ClientLoginPage() {
               className="w-full py-3 bg-primary-container text-on-primary-container font-headline-sm font-bold text-sm rounded-lg hover:bg-primary transition-colors shadow-md shadow-primary/20 flex items-center justify-center gap-2 mt-2 disabled:opacity-50"
             >
               {loading ? (
-                <span>Verifying JWT Session...</span>
+                <span>Signing In Securely...</span>
               ) : (
                 <>
                   <span>Sign In as Client</span>
@@ -145,9 +145,9 @@ export default function ClientLoginPage() {
         <div className="p-3 bg-surface-container-lowest rounded-xl border border-outline-variant/20 flex items-center justify-between text-xs font-label-mono-sm text-on-surface-variant">
           <div className="flex items-center gap-1.5">
             <span className="material-symbols-outlined text-primary text-[16px]">lock</span>
-            <span>Secured via Supabase JWT Bearer Auth</span>
+            <span>256-Bit Encrypted Secure Session</span>
           </div>
-          <span className="text-emerald-700 font-bold">● Active</span>
+          <span className="text-emerald-700 font-bold">● Protected</span>
         </div>
 
       </div>

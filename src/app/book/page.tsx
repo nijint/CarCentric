@@ -652,7 +652,7 @@ export default function BookPage() {
                   className="px-space-xl py-3.5 bg-primary-container text-on-primary-container font-headline-sm font-bold text-base rounded-lg hover:bg-primary transition-colors flex items-center gap-2 shadow-lg shadow-primary/30 disabled:opacity-50"
                 >
                   {submitting ? (
-                    <span>Dispatching Order to Supabase...</span>
+                    <span>Confirming Order &amp; Dispatching Specialist...</span>
                   ) : (
                     <>
                       <span className="material-symbols-outlined text-[20px]">task_alt</span>

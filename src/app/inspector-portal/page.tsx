@@ -170,7 +170,7 @@ export default function InspectorPortalPage() {
               Inspector Hub — {user?.name || user?.email || 'Field Specialist'}
             </h1>
             <span className="font-body-sm text-xs text-on-surface-variant">
-              {user?.city || 'Bengaluru'} Region • Supabase Auth Verified
+              {user?.city || 'Bengaluru'} Region • Certified Specialist Terminal
             </span>
           </div>
 
@@ -193,7 +193,7 @@ export default function InspectorPortalPage() {
                 Assigned Vehicle Dispatches ({dispatches.length})
               </h2>
               <span className="font-body-sm text-xs text-on-surface-variant">
-                Live field assignments from <code className="font-mono text-primary">public.inspection_orders</code>.
+                Real-time inspection assignments dispatched across your operational territory.
               </span>
             </div>
             <span className="font-label-mono-sm text-xs text-emerald-700 font-bold flex items-center gap-1">
@@ -203,8 +203,9 @@ export default function InspectorPortalPage() {
           </div>
 
           {loading ? (
-            <div className="py-12 text-center text-xs font-label-mono-sm text-on-surface-variant">
-              Loading dispatches from Supabase...
+            <div className="py-12 text-center text-xs font-label-mono-sm text-on-surface-variant flex flex-col items-center justify-center gap-2">
+              <span className="material-symbols-outlined text-primary text-[20px] animate-spin">sync</span>
+              <span>Loading active field assignments...</span>
             </div>
           ) : dispatches.length === 0 ? (
             <div className="py-16 text-center flex flex-col items-center gap-3">
