@@ -35,12 +35,13 @@ export default function Header() {
     : user.role === 'admin'
     ? 'Admin'
     : user.role === 'inspector'
-    ? 'Inspector Hub'
-    : 'Dashboard';
+    ? 'Hub'
+    : 'Portal';
 
   return (
     <>
-      <header className="fixed top-0 left-0 w-full z-50 bg-surface/95 backdrop-blur-md shadow-[0_1px_8px_rgba(0,0,0,0.04)] border-b border-surface-container-high">
+      {/* Top Fixed Header */}
+      <header className="fixed top-0 left-0 w-full z-[100] bg-white/95 backdrop-blur-md shadow-sm border-b border-surface-container-high">
         <div className="h-16 sm:h-20 w-full px-3 sm:px-gutter-desktop flex items-center justify-between gap-2 sm:gap-space-md max-w-7xl mx-auto">
           {/* Brand Logo */}
           <div className="flex items-center gap-space-md min-w-0 flex-shrink">
@@ -54,7 +55,7 @@ export default function Header() {
 
           {/* Dynamic Desktop Nav Links - Role-Tailored */}
           <nav className="hidden lg:flex items-center gap-space-xs">
-            {/* ================= GUEST / FIRST-TIME USER NAV ================= */}
+            {/* Guest / First-Time User Nav */}
             {!user && (
               <>
                 <Link
@@ -113,7 +114,7 @@ export default function Header() {
               </>
             )}
 
-            {/* ================= CLIENT / BUYER NAV ================= */}
+            {/* Client / Buyer Nav */}
             {user?.role === 'buyer' && (
               <>
                 <Link
@@ -165,7 +166,7 @@ export default function Header() {
               </>
             )}
 
-            {/* ================= INSPECTOR NAV ================= */}
+            {/* Inspector Nav */}
             {user?.role === 'inspector' && (
               <>
                 <Link
@@ -201,7 +202,7 @@ export default function Header() {
               </>
             )}
 
-            {/* ================= SUPER ADMIN NAV ================= */}
+            {/* Super Admin Nav */}
             {user?.role === 'admin' && (
               <>
                 <Link
@@ -238,11 +239,11 @@ export default function Header() {
                 {/* Mobile Compact User Pill */}
                 <Link
                   href={portalHref}
-                  className="flex items-center gap-1.5 px-2 py-1 bg-surface-container-low rounded-lg border border-outline-variant/30 text-xs font-bold md:hidden"
-                  title="Go to portal"
+                  className="flex items-center gap-1.5 px-2.5 py-1 bg-surface-container-low rounded-lg border border-outline-variant/40 text-xs font-bold md:hidden hover:bg-surface-container transition-colors"
+                  title="Go to dashboard"
                 >
                   <span className={`w-2 h-2 rounded-full flex-shrink-0 ${user.role === 'admin' ? 'bg-amber-600' : 'bg-emerald-600'}`}></span>
-                  <span className="truncate max-w-[75px] text-on-surface">{user.name.split(' ')[0]}</span>
+                  <span className="truncate max-w-[80px] text-on-surface">{user.name.split(' ')[0]}</span>
                 </Link>
 
                 {/* Desktop User Info & Logout Button */}
@@ -308,161 +309,165 @@ export default function Header() {
             </button>
           </div>
         </div>
-
-        {/* Full Mobile Menu Overlay Drawer */}
-        {isMobileMenuOpen && (
-          <div className="lg:hidden fixed inset-x-0 top-16 sm:top-20 bottom-0 bg-surface/98 backdrop-blur-xl border-t border-surface-container-high z-50 overflow-y-auto p-5 flex flex-col gap-5 shadow-2xl">
-            {/* User Account / Welcome Card */}
-            {user ? (
-              <div className="p-4 bg-surface-container-low rounded-xl border border-outline-variant/30 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm text-white flex-shrink-0 ${user.role === 'admin' ? 'bg-amber-600' : 'bg-primary'}`}>
-                    {user.name.charAt(0).toUpperCase()}
-                  </div>
-                  <div className="flex flex-col min-w-0">
-                    <span className="font-bold text-sm text-on-surface truncate">{user.name}</span>
-                    <span className={`text-[10px] font-bold uppercase tracking-wider ${user.role === 'admin' ? 'text-amber-800' : 'text-primary'}`}>
-                      {user.role === 'admin' ? 'Super Admin' : user.role === 'buyer' ? 'Client Buyer' : 'Diagnostic Inspector'}
-                    </span>
-                  </div>
-                </div>
-
-                <button
-                  onClick={() => {
-                    setIsMobileMenuOpen(false);
-                    handleLogout();
-                  }}
-                  className="px-3 py-1.5 text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-lg flex-shrink-0"
-                >
-                  Logout
-                </button>
-              </div>
-            ) : (
-              <div className="grid grid-cols-2 gap-2">
-                <Link
-                  href="/login"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="py-2.5 text-center bg-surface-container font-bold text-sm text-on-surface rounded-xl hover:bg-surface-container-high transition-colors"
-                >
-                  Client Login
-                </Link>
-                <Link
-                  href="/signup"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="py-2.5 text-center bg-primary text-white font-bold text-sm rounded-xl shadow-md transition-colors"
-                >
-                  Sign Up Free
-                </Link>
-              </div>
-            )}
-
-            {/* Section 1: Main Platform Actions */}
-            <div className="flex flex-col gap-1">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant px-2 mb-1">
-                Main Actions
-              </span>
-              <Link
-                href="/book"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="flex items-center justify-between p-3 rounded-xl bg-primary-container/10 border border-primary/20 text-primary font-bold hover:bg-primary-container/20 transition-colors"
-              >
-                <div className="flex items-center gap-3">
-                  <span className="material-symbols-outlined text-[20px] text-primary">add_circle</span>
-                  <span>Book Inspection</span>
-                </div>
-                <span className="text-xs bg-primary text-white px-2 py-0.5 rounded-full font-bold">
-                  From ₹1,499
-                </span>
-              </Link>
-
-              <Link
-                href="/sample-report"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="flex items-center justify-between p-3 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors text-on-surface font-semibold"
-              >
-                <div className="flex items-center gap-3">
-                  <span className="material-symbols-outlined text-[20px] text-primary">troubleshoot</span>
-                  <span>Sample Audit Dossier</span>
-                </div>
-                <span className="text-[11px] text-on-surface-variant font-mono font-medium">210 Points</span>
-              </Link>
-
-              <Link
-                href="/"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="flex items-center gap-3 p-3 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors text-on-surface font-semibold"
-              >
-                <span className="material-symbols-outlined text-[20px] text-on-surface-variant">home</span>
-                <span>Home Page</span>
-              </Link>
-            </div>
-
-            {/* Section 2: Portals & Workspaces */}
-            <div className="flex flex-col gap-1">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant px-2 mb-1">
-                Dedicated Portals
-              </span>
-
-              <Link
-                href="/dashboard"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="flex items-center justify-between p-3 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors text-on-surface font-semibold"
-              >
-                <div className="flex items-center gap-3">
-                  <span className="material-symbols-outlined text-[20px] text-primary">dashboard</span>
-                  <span>Client Buyer Dashboard</span>
-                </div>
-                <span className="material-symbols-outlined text-[18px] text-on-surface-variant">chevron_right</span>
-              </Link>
-
-              <Link
-                href="/inspector-portal"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="flex items-center justify-between p-3 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors text-on-surface font-semibold"
-              >
-                <div className="flex items-center gap-3">
-                  <span className="material-symbols-outlined text-[20px] text-on-surface-variant">assignment_turned_in</span>
-                  <span>Inspector Dispatch Hub</span>
-                </div>
-                <span className="material-symbols-outlined text-[18px] text-on-surface-variant">chevron_right</span>
-              </Link>
-
-              <Link
-                href="/field-workspace"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="flex items-center justify-between p-3 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors text-on-surface font-semibold"
-              >
-                <div className="flex items-center gap-3">
-                  <span className="material-symbols-outlined text-[20px] text-on-surface-variant">engineering</span>
-                  <span>Field Technician Console</span>
-                </div>
-                <span className="material-symbols-outlined text-[18px] text-on-surface-variant">chevron_right</span>
-              </Link>
-
-              <Link
-                href="/admin"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="flex items-center justify-between p-3 rounded-xl bg-amber-50/80 border border-amber-200/60 hover:bg-amber-100 transition-colors text-amber-900 font-semibold"
-              >
-                <div className="flex items-center gap-3">
-                  <span className="material-symbols-outlined text-[20px] text-amber-800">admin_panel_settings</span>
-                  <span>Admin Operations Center</span>
-                </div>
-                <span className="text-[10px] font-bold bg-amber-200 text-amber-900 px-2 py-0.5 rounded">RESTRICTED</span>
-              </Link>
-            </div>
-
-            {/* Coverage Strip */}
-            <div className="mt-auto pt-4 border-t border-surface-container-high flex flex-col gap-1.5 text-center text-xs text-on-surface-variant font-mono">
-              <span className="font-bold text-on-surface text-[11px]">ACTIVE CITY HUBS</span>
-              <span>BLR • DEL-NCR • BOM • PNQ • HYD • COK</span>
-            </div>
-          </div>
-        )}
       </header>
 
+      {/* Full Mobile Menu Overlay Sheet (Placed OUTSIDE <header> to guarantee viewport positioning & solid background) */}
+      {isMobileMenuOpen && (
+        <div className="lg:hidden fixed inset-x-0 top-16 sm:top-20 bottom-16 z-[95] bg-white overflow-y-auto p-4 pb-12 flex flex-col gap-5 shadow-2xl border-t border-surface-container-high animate-in fade-in slide-in-from-top-2 duration-150">
+          {/* User Account / Welcome Card */}
+          {user ? (
+            <div className="p-4 bg-surface-container-low rounded-xl border border-outline-variant/30 flex items-center justify-between gap-3 shadow-sm">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm text-white flex-shrink-0 ${user.role === 'admin' ? 'bg-amber-600' : 'bg-primary'}`}>
+                  {user.name.charAt(0).toUpperCase()}
+                </div>
+                <div className="flex flex-col min-w-0">
+                  <span className="font-bold text-sm text-on-surface truncate">{user.name}</span>
+                  <span className={`text-[10px] font-bold uppercase tracking-wider ${user.role === 'admin' ? 'text-amber-800' : 'text-primary'}`}>
+                    {user.role === 'admin' ? 'Super Admin' : user.role === 'buyer' ? 'Client Buyer' : 'Diagnostic Inspector'}
+                  </span>
+                </div>
+              </div>
+
+              <button
+                onClick={() => {
+                  setIsMobileMenuOpen(false);
+                  handleLogout();
+                }}
+                className="px-3 py-1.5 text-xs font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg flex-shrink-0 transition-colors"
+              >
+                Logout
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-2">
+              <Link
+                href="/login"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="py-2.5 text-center bg-surface-container font-bold text-sm text-on-surface rounded-xl hover:bg-surface-container-high transition-colors"
+              >
+                Client Login
+              </Link>
+              <Link
+                href="/signup"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="py-2.5 text-center bg-primary text-white font-bold text-sm rounded-xl shadow-md transition-colors"
+              >
+                Sign Up Free
+              </Link>
+            </div>
+          )}
+
+          {/* Section 1: Main Platform Actions */}
+          <div className="flex flex-col gap-1.5">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant px-1">
+              Main Actions
+            </span>
+
+            <Link
+              href="/book"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="flex items-center justify-between p-3.5 rounded-xl bg-primary-container/10 border border-primary/25 text-primary font-bold hover:bg-primary-container/20 transition-colors"
+            >
+              <div className="flex items-center gap-3">
+                <span className="material-symbols-outlined text-[22px] text-primary">add_circle</span>
+                <div className="flex flex-col">
+                  <span>Book Inspection</span>
+                  <span className="text-[11px] font-normal text-on-surface-variant">210-point on-site mechanical verification</span>
+                </div>
+              </div>
+              <span className="text-xs bg-primary text-white px-2 py-0.5 rounded-full font-bold whitespace-nowrap">
+                From ₹1,499
+              </span>
+            </Link>
+
+            <Link
+              href="/sample-report"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="flex items-center justify-between p-3 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors text-on-surface font-semibold"
+            >
+              <div className="flex items-center gap-3">
+                <span className="material-symbols-outlined text-[20px] text-primary">troubleshoot</span>
+                <span>Sample Audit Dossier</span>
+              </div>
+              <span className="text-[11px] text-on-surface-variant font-mono font-medium">210 Points</span>
+            </Link>
+
+            <Link
+              href="/"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="flex items-center gap-3 p-3 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors text-on-surface font-semibold"
+            >
+              <span className="material-symbols-outlined text-[20px] text-on-surface-variant">home</span>
+              <span>Home Page</span>
+            </Link>
+          </div>
+
+          {/* Section 2: Portals & Workspaces */}
+          <div className="flex flex-col gap-1.5">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant px-1">
+              Dedicated Portals
+            </span>
+
+            <Link
+              href="/dashboard"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="flex items-center justify-between p-3 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors text-on-surface font-semibold"
+            >
+              <div className="flex items-center gap-3">
+                <span className="material-symbols-outlined text-[20px] text-primary">dashboard</span>
+                <span>Client Buyer Dashboard</span>
+              </div>
+              <span className="material-symbols-outlined text-[18px] text-on-surface-variant">chevron_right</span>
+            </Link>
+
+            <Link
+              href="/inspector-portal"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="flex items-center justify-between p-3 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors text-on-surface font-semibold"
+            >
+              <div className="flex items-center gap-3">
+                <span className="material-symbols-outlined text-[20px] text-on-surface-variant">assignment_turned_in</span>
+                <span>Inspector Dispatch Hub</span>
+              </div>
+              <span className="material-symbols-outlined text-[18px] text-on-surface-variant">chevron_right</span>
+            </Link>
+
+            <Link
+              href="/field-workspace"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="flex items-center justify-between p-3 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors text-on-surface font-semibold"
+            >
+              <div className="flex items-center gap-3">
+                <span className="material-symbols-outlined text-[20px] text-on-surface-variant">engineering</span>
+                <span>Field Technician Console</span>
+              </div>
+              <span className="material-symbols-outlined text-[18px] text-on-surface-variant">chevron_right</span>
+            </Link>
+
+            <Link
+              href="/admin"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="flex items-center justify-between p-3 rounded-xl bg-amber-50 border border-amber-200/80 hover:bg-amber-100 transition-colors text-amber-900 font-semibold"
+            >
+              <div className="flex items-center gap-3">
+                <span className="material-symbols-outlined text-[20px] text-amber-800">admin_panel_settings</span>
+                <span>Admin Operations Center</span>
+              </div>
+              <span className="text-[10px] font-bold bg-amber-200 text-amber-900 px-2 py-0.5 rounded">RESTRICTED</span>
+            </Link>
+          </div>
+
+          {/* Active Cities Strip */}
+          <div className="mt-2 p-3 bg-surface-container-low rounded-xl border border-outline-variant/30 flex flex-col gap-1 text-center text-xs text-on-surface-variant font-mono">
+            <span className="font-bold text-on-surface text-[11px]">ACTIVE CITY HUBS</span>
+            <span>BLR • DEL-NCR • BOM • PNQ • HYD • COK</span>
+          </div>
+        </div>
+      )}
+
       {/* Persistent Mobile Bottom Navigation Bar */}
-      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-surface/95 backdrop-blur-lg border-t border-surface-container-high shadow-[0_-2px_10px_rgba(0,0,0,0.06)] px-2 py-1.5 flex items-center justify-around">
+      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-[100] bg-white/95 backdrop-blur-md border-t border-surface-container-high shadow-[0_-2px_10px_rgba(0,0,0,0.06)] px-2 py-1.5 flex items-center justify-around h-16">
         <Link
           href="/"
           className={`flex flex-col items-center justify-center py-1 px-3 rounded-lg transition-colors ${
@@ -508,8 +513,8 @@ export default function Header() {
           <span className="material-symbols-outlined text-[22px]">
             {user ? 'account_circle' : 'login'}
           </span>
-          <span className="text-[10px] font-medium truncate max-w-[50px]">
-            {user ? portalLabel : 'Login'}
+          <span className="text-[10px] font-medium truncate max-w-[60px]">
+            {portalLabel}
           </span>
         </Link>
 
@@ -518,12 +523,12 @@ export default function Header() {
           className={`flex flex-col items-center justify-center py-1 px-3 rounded-lg transition-colors ${
             isMobileMenuOpen ? 'text-primary font-bold' : 'text-on-surface-variant hover:text-on-surface'
           }`}
-          aria-label="Toggle Menu"
+          aria-label={isMobileMenuOpen ? 'Close Menu' : 'Open Menu'}
         >
           <span className="material-symbols-outlined text-[22px]">
             {isMobileMenuOpen ? 'close' : 'menu'}
           </span>
-          <span className="text-[10px] font-medium">Menu</span>
+          <span className="text-[10px] font-medium">{isMobileMenuOpen ? 'Close' : 'Menu'}</span>
         </button>
       </nav>
     </>
