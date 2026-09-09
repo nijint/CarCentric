@@ -31,7 +31,7 @@ export default function RootLayout({
       <body className="bg-surface font-body-md text-on-surface antialiased flex flex-col min-h-screen">
         <AuthProvider>
           <Header />
-          <main className="w-full pt-20 bg-surface flex-1">{children}</main>
+          <main className="w-full pt-16 sm:pt-20 pb-16 lg:pb-0 bg-surface flex-1">{children}</main>
           <Footer />
         </AuthProvider>
       </body>

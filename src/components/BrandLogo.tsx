@@ -93,19 +93,19 @@ export default function BrandLogo({
   inverted = false,
 }: BrandLogoProps) {
   const iconSizes = {
-    sm: 'w-8 h-8',
-    md: 'w-10 h-10',
-    lg: 'w-12 h-12',
+    sm: 'w-7 h-7 sm:w-8 sm:h-8',
+    md: 'w-8 h-8 sm:w-10 sm:h-10',
+    lg: 'w-10 h-10 sm:w-12 sm:h-12',
   };
 
   const titleSizes = {
-    sm: 'text-xl',
-    md: 'text-2xl sm:text-[28px]',
-    lg: 'text-3xl sm:text-4xl',
+    sm: 'text-lg sm:text-xl',
+    md: 'text-xl sm:text-2xl md:text-[28px]',
+    lg: 'text-2xl sm:text-3xl md:text-4xl',
   };
 
   const logoMarkup = (
-    <div className={`inline-flex items-center gap-3 select-none ${className}`}>
+    <div className={`inline-flex items-center gap-2 sm:gap-3 select-none ${className}`}>
       {/* Bold Car + Shield Icon */}
       <div className="shrink-0 flex items-center justify-center filter drop-shadow-sm">
         <CarShieldIcon className={iconSizes[size]} />
@@ -131,9 +131,9 @@ export default function BrandLogo({
           </span>
         </div>
 
-        {/* Subtitle Badge & Independent Verification */}
+        {/* Subtitle Badge & Independent Verification (Visible on tablet & desktop) */}
         {showSubtitle && (
-          <div className="flex items-center gap-1.5 mt-1.5">
+          <div className="hidden sm:flex items-center gap-1.5 mt-1.5">
             {/* Sub-tagline background pill / badge */}
             <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[3px] bg-[#F1F3F5] text-[9px] font-bold tracking-[1.1px] text-[#0F1115] border border-[#E2E5E9]">
               <span className="w-1.5 h-1.5 rounded-full bg-[#D04A02] shrink-0" />
