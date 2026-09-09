@@ -46,6 +46,19 @@ export default function AdminPortalPage() {
 
   const isAdmin = user?.role === 'admin';
 
+  // Strict role guard: non-admin users must be redirected
+  useEffect(() => {
+    if (!authLoading && user) {
+      if (user.role === 'buyer') {
+        router.replace('/dashboard');
+      } else if (user.role === 'inspector') {
+        router.replace('/inspector-portal');
+      }
+    } else if (!authLoading && !user) {
+      router.replace('/admin/login');
+    }
+  }, [user, authLoading, router]);
+
   // Active Admin Tab
   const [activeTab, setActiveTab] = useState<'registrations' | 'orders' | 'users' | 'supabase'>('registrations');
 
@@ -60,6 +73,16 @@ export default function AdminPortalPage() {
 
   const [profiles, setProfiles] = useState<DbProfile[]>([]);
   const [loadingData, setLoadingData] = useState(true);
+
+  if (!isAdmin) {
+    return (
+      <div className="w-full min-h-[calc(100vh-5rem)] flex flex-col items-center justify-center p-6 text-center">
+        <span className="material-symbols-outlined text-amber-800 text-[48px] animate-spin mb-4">sync</span>
+        <h2 className="text-xl font-bold text-on-surface">Restricted Operations Console</h2>
+        <p className="text-sm text-on-surface-variant mt-2">Checking administrator permissions and routing...</p>
+      </div>
+    );
+  }
 
   // Load real data directly via Admin API (bypasses client-side RLS)
   useEffect(() => {

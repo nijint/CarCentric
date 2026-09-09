@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useState, useEffect, Suspense } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useSearchParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { createClient } from '@/lib/supabase/client';
 
@@ -29,10 +29,18 @@ interface UserInspection {
 
 function DashboardContent() {
   const searchParams = useSearchParams();
+  const router = useRouter();
   const isNewlyBooked = searchParams.get('booked') === 'true';
 
   const { user } = useAuth();
   const isBuyer = user?.role === 'buyer';
+
+  // Strict role guard: Inspectors visiting client dashboard get redirected to inspector hub
+  useEffect(() => {
+    if (user && user.role === 'inspector') {
+      router.replace('/inspector-portal');
+    }
+  }, [user, router]);
 
   const [activeFilter, setActiveFilter] = useState<'all' | 'active' | 'completed'>('all');
   const [inspections, setInspections] = useState<UserInspection[]>([]);

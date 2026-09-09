@@ -22,21 +22,9 @@ export default function Header() {
     router.push('/');
   };
 
-  const portalHref = !user
-    ? '/login'
-    : user.role === 'admin'
-    ? '/admin'
-    : user.role === 'inspector'
-    ? '/inspector-portal'
-    : '/dashboard';
-
-  const portalLabel = !user
-    ? 'Login'
-    : user.role === 'admin'
-    ? 'Admin'
-    : user.role === 'inspector'
-    ? 'Hub'
-    : 'Portal';
+  const isBuyer = user?.role === 'buyer';
+  const isInspector = user?.role === 'inspector';
+  const isAdmin = user?.role === 'admin';
 
   return (
     <>
@@ -53,9 +41,9 @@ export default function Header() {
             </div>
           </div>
 
-          {/* Dynamic Desktop Nav Links - Role-Tailored */}
+          {/* Dynamic Desktop Nav Links - STRICT ROLE SEGREGATION */}
           <nav className="hidden lg:flex items-center gap-space-xs">
-            {/* Guest / First-Time User Nav */}
+            {/* ================= GUEST NAV ================= */}
             {!user && (
               <>
                 <Link
@@ -104,7 +92,7 @@ export default function Header() {
                 </Link>
 
                 <Link
-                  href="/admin"
+                  href="/admin/login"
                   className="px-2 py-1 text-xs font-label-mono-sm text-on-surface-variant hover:text-amber-800 transition-colors flex items-center gap-1"
                   title="Admin Command Center"
                 >
@@ -114,8 +102,8 @@ export default function Header() {
               </>
             )}
 
-            {/* Client / Buyer Nav */}
-            {user?.role === 'buyer' && (
+            {/* ================= CLIENT / BUYER NAV ONLY ================= */}
+            {isBuyer && (
               <>
                 <Link
                   href="/"
@@ -129,18 +117,6 @@ export default function Header() {
                 </Link>
 
                 <Link
-                  href="/sample-report"
-                  className={`px-space-sm py-space-xs font-body-md text-sm rounded-lg transition-colors flex items-center gap-1.5 ${
-                    pathname === '/sample-report' || pathname === '/report'
-                      ? 'bg-primary-container text-on-primary-container font-bold'
-                      : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
-                  }`}
-                >
-                  <span className="material-symbols-outlined text-[16px]">troubleshoot</span>
-                  <span>Sample Report</span>
-                </Link>
-
-                <Link
                   href="/dashboard"
                   className={`px-space-sm py-space-xs font-body-md text-sm rounded-lg transition-colors flex items-center gap-1.5 ${
                     pathname === '/dashboard' || pathname.startsWith('/dossier')
@@ -149,7 +125,7 @@ export default function Header() {
                   }`}
                 >
                   <span className="material-symbols-outlined text-[16px]">dashboard</span>
-                  <span>My Buyer Dashboard</span>
+                  <span>My Dashboard</span>
                 </Link>
 
                 <Link
@@ -163,11 +139,23 @@ export default function Header() {
                   <span className="material-symbols-outlined text-[16px]">add_circle</span>
                   <span>Book Inspection</span>
                 </Link>
+
+                <Link
+                  href="/sample-report"
+                  className={`px-space-sm py-space-xs font-body-md text-sm rounded-lg transition-colors flex items-center gap-1.5 ${
+                    pathname === '/sample-report' || pathname === '/report'
+                      ? 'bg-primary-container text-on-primary-container font-bold'
+                      : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+                  }`}
+                >
+                  <span className="material-symbols-outlined text-[16px]">troubleshoot</span>
+                  <span>Sample Report</span>
+                </Link>
               </>
             )}
 
-            {/* Inspector Nav */}
-            {user?.role === 'inspector' && (
+            {/* ================= INSPECTOR NAV ONLY ================= */}
+            {isInspector && (
               <>
                 <Link
                   href="/inspector-portal"
@@ -202,8 +190,8 @@ export default function Header() {
               </>
             )}
 
-            {/* Super Admin Nav */}
-            {user?.role === 'admin' && (
+            {/* ================= SUPER ADMIN NAV ONLY ================= */}
+            {isAdmin && (
               <>
                 <Link
                   href="/admin"
@@ -214,19 +202,25 @@ export default function Header() {
                   }`}
                 >
                   <span className="material-symbols-outlined text-[16px]">admin_panel_settings</span>
-                  <span>Admin Operations Center</span>
+                  <span>Operations Center</span>
                 </Link>
                 <Link
-                  href="/dashboard"
+                  href="/admin?tab=orders"
                   className="px-space-sm py-space-xs font-body-md text-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container rounded-lg"
                 >
-                  Buyer View
+                  All Orders
                 </Link>
                 <Link
-                  href="/inspector-portal"
+                  href="/admin?tab=registrations"
                   className="px-space-sm py-space-xs font-body-md text-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container rounded-lg"
                 >
-                  Inspector Hub
+                  Inspectors
+                </Link>
+                <Link
+                  href="/sample-report"
+                  className="px-space-sm py-space-xs font-body-md text-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container rounded-lg"
+                >
+                  Sample Report
                 </Link>
               </>
             )}
@@ -238,24 +232,24 @@ export default function Header() {
               <>
                 {/* Mobile Compact User Pill */}
                 <Link
-                  href={portalHref}
+                  href={isBuyer ? '/dashboard' : isInspector ? '/inspector-portal' : '/admin'}
                   className="flex items-center gap-1.5 px-2.5 py-1 bg-surface-container-low rounded-lg border border-outline-variant/40 text-xs font-bold md:hidden hover:bg-surface-container transition-colors"
-                  title="Go to dashboard"
+                  title="My Account"
                 >
-                  <span className={`w-2 h-2 rounded-full flex-shrink-0 ${user.role === 'admin' ? 'bg-amber-600' : 'bg-emerald-600'}`}></span>
+                  <span className={`w-2 h-2 rounded-full flex-shrink-0 ${isAdmin ? 'bg-amber-600' : 'bg-emerald-600'}`}></span>
                   <span className="truncate max-w-[80px] text-on-surface">{user.name.split(' ')[0]}</span>
                 </Link>
 
                 {/* Desktop User Info & Logout Button */}
                 <div className="hidden md:flex items-center gap-2">
                   <div className="flex items-center gap-2 px-3 py-1.5 bg-surface-container-low rounded-xl border border-outline-variant/30">
-                    <span className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${user.role === 'admin' ? 'bg-amber-600' : 'bg-emerald-600'}`}></span>
+                    <span className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${isAdmin ? 'bg-amber-600' : 'bg-emerald-600'}`}></span>
                     <div className="flex flex-col text-left">
                       <span className="font-headline-sm text-xs font-bold text-on-surface">
                         {user.name}
                       </span>
-                      <span className={`font-label-mono-sm text-[10px] font-bold uppercase ${user.role === 'admin' ? 'text-amber-800' : 'text-primary'}`}>
-                        {user.role === 'admin' ? 'Super Admin' : user.role === 'buyer' ? 'Client' : 'Inspector'}
+                      <span className={`font-label-mono-sm text-[10px] font-bold uppercase ${isAdmin ? 'text-amber-800' : 'text-primary'}`}>
+                        {isAdmin ? 'Super Admin' : isBuyer ? 'Client Buyer' : 'Inspector'}
                       </span>
                     </div>
                   </div>
@@ -297,7 +291,7 @@ export default function Header() {
               </>
             )}
 
-            {/* Mobile Menu Toggle Button (ALWAYS visible & clickable on mobile) */}
+            {/* Mobile Menu Toggle Button */}
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               className="lg:hidden flex items-center justify-center w-10 h-10 rounded-lg bg-surface-container text-on-surface hover:bg-surface-container-high transition-colors flex-shrink-0"
@@ -311,20 +305,21 @@ export default function Header() {
         </div>
       </header>
 
-      {/* Full Mobile Menu Overlay Sheet (Placed OUTSIDE <header> to guarantee viewport positioning & solid background) */}
+      {/* Full Mobile Menu Overlay Sheet (ONLY SHOWS USER'S RELEVANT ROLE OPTIONS) */}
       {isMobileMenuOpen && (
         <div className="lg:hidden fixed inset-x-0 top-16 sm:top-20 bottom-16 z-[95] bg-white overflow-y-auto p-4 pb-12 flex flex-col gap-5 shadow-2xl border-t border-surface-container-high animate-in fade-in slide-in-from-top-2 duration-150">
+          
           {/* User Account / Welcome Card */}
           {user ? (
             <div className="p-4 bg-surface-container-low rounded-xl border border-outline-variant/30 flex items-center justify-between gap-3 shadow-sm">
               <div className="flex items-center gap-3 min-w-0">
-                <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm text-white flex-shrink-0 ${user.role === 'admin' ? 'bg-amber-600' : 'bg-primary'}`}>
+                <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm text-white flex-shrink-0 ${isAdmin ? 'bg-amber-600' : 'bg-primary'}`}>
                   {user.name.charAt(0).toUpperCase()}
                 </div>
                 <div className="flex flex-col min-w-0">
                   <span className="font-bold text-sm text-on-surface truncate">{user.name}</span>
-                  <span className={`text-[10px] font-bold uppercase tracking-wider ${user.role === 'admin' ? 'text-amber-800' : 'text-primary'}`}>
-                    {user.role === 'admin' ? 'Super Admin' : user.role === 'buyer' ? 'Client Buyer' : 'Diagnostic Inspector'}
+                  <span className={`text-[10px] font-bold uppercase tracking-wider ${isAdmin ? 'text-amber-800' : 'text-primary'}`}>
+                    {isAdmin ? 'Super Admin' : isBuyer ? 'Client Buyer' : 'Diagnostic Inspector'}
                   </span>
                 </div>
               </div>
@@ -358,116 +353,270 @@ export default function Header() {
             </div>
           )}
 
-          {/* Section 1: Main Platform Actions */}
-          <div className="flex flex-col gap-1.5">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant px-1">
-              Main Actions
-            </span>
+          {/* ================= ROLE-SPECIFIC MENU SECTIONS ================= */}
 
-            <Link
-              href="/book"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center justify-between p-3.5 rounded-xl bg-primary-container/10 border border-primary/25 text-primary font-bold hover:bg-primary-container/20 transition-colors"
-            >
-              <div className="flex items-center gap-3">
-                <span className="material-symbols-outlined text-[22px] text-primary">add_circle</span>
-                <div className="flex flex-col">
-                  <span>Book Inspection</span>
-                  <span className="text-[11px] font-normal text-on-surface-variant">210-point on-site mechanical verification</span>
-                </div>
-              </div>
-              <span className="text-xs bg-primary text-white px-2 py-0.5 rounded-full font-bold whitespace-nowrap">
-                From ₹1,499
+          {/* 1. BUYER MENU (ONLY Client/Buyer options) */}
+          {isBuyer && (
+            <div className="flex flex-col gap-2">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant px-1">
+                Client Options
               </span>
-            </Link>
 
-            <Link
-              href="/sample-report"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center justify-between p-3 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors text-on-surface font-semibold"
-            >
-              <div className="flex items-center gap-3">
-                <span className="material-symbols-outlined text-[20px] text-primary">troubleshoot</span>
+              <Link
+                href="/dashboard"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="flex items-center justify-between p-3.5 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors text-on-surface font-semibold"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="material-symbols-outlined text-[22px] text-primary">dashboard</span>
+                  <div className="flex flex-col">
+                    <span>My Buyer Dashboard</span>
+                    <span className="text-[11px] font-normal text-on-surface-variant">View ongoing &amp; completed vehicle inspections</span>
+                  </div>
+                </div>
+                <span className="material-symbols-outlined text-[18px] text-on-surface-variant">chevron_right</span>
+              </Link>
+
+              <Link
+                href="/book"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="flex items-center justify-between p-3.5 rounded-xl bg-primary-container/10 border border-primary/25 text-primary font-bold hover:bg-primary-container/20 transition-colors"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="material-symbols-outlined text-[22px] text-primary">add_circle</span>
+                  <div className="flex flex-col">
+                    <span>Book New Inspection</span>
+                    <span className="text-[11px] font-normal text-on-surface-variant">210-point mechanical verification</span>
+                  </div>
+                </div>
+                <span className="text-xs bg-primary text-white px-2 py-0.5 rounded-full font-bold whitespace-nowrap">
+                  From ₹1,499
+                </span>
+              </Link>
+
+              <Link
+                href="/sample-report"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="flex items-center justify-between p-3 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors text-on-surface font-semibold"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="material-symbols-outlined text-[20px] text-primary">troubleshoot</span>
+                  <span>Sample Audit Dossier</span>
+                </div>
+                <span className="text-[11px] text-on-surface-variant font-mono font-medium">210 Points</span>
+              </Link>
+
+              <Link
+                href="/"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="flex items-center gap-3 p-3 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors text-on-surface font-semibold"
+              >
+                <span className="material-symbols-outlined text-[20px] text-on-surface-variant">home</span>
+                <span>Home Page</span>
+              </Link>
+            </div>
+          )}
+
+          {/* 2. INSPECTOR MENU (ONLY Inspector options) */}
+          {isInspector && (
+            <div className="flex flex-col gap-2">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant px-1">
+                Inspector Console
+              </span>
+
+              <Link
+                href="/inspector-portal"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="flex items-center justify-between p-3.5 rounded-xl bg-primary-container/10 border border-primary/25 text-primary font-bold hover:bg-primary-container/20 transition-colors"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="material-symbols-outlined text-[22px] text-primary">assignment_turned_in</span>
+                  <div className="flex flex-col">
+                    <span>Inspector Hub</span>
+                    <span className="text-[11px] font-normal text-on-surface-variant">Active vehicle dispatch queue</span>
+                  </div>
+                </div>
+                <span className="material-symbols-outlined text-[18px] text-primary">chevron_right</span>
+              </Link>
+
+              <Link
+                href="/field-workspace"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="flex items-center justify-between p-3.5 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors text-on-surface font-semibold"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="material-symbols-outlined text-[22px] text-on-surface-variant">engineering</span>
+                  <div className="flex flex-col">
+                    <span>Field Technician Console</span>
+                    <span className="text-[11px] font-normal text-on-surface-variant">210-point digital checklist &amp; OBD</span>
+                  </div>
+                </div>
+                <span className="material-symbols-outlined text-[18px] text-on-surface-variant">chevron_right</span>
+              </Link>
+
+              <Link
+                href="/sample-report"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="flex items-center gap-3 p-3 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors text-on-surface font-semibold"
+              >
+                <span className="material-symbols-outlined text-[20px] text-on-surface-variant">troubleshoot</span>
                 <span>Sample Audit Dossier</span>
+              </Link>
+
+              <Link
+                href="/"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="flex items-center gap-3 p-3 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors text-on-surface font-semibold"
+              >
+                <span className="material-symbols-outlined text-[20px] text-on-surface-variant">home</span>
+                <span>Home Page</span>
+              </Link>
+            </div>
+          )}
+
+          {/* 3. ADMIN MENU (ONLY Admin options) */}
+          {isAdmin && (
+            <div className="flex flex-col gap-2">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-amber-900 px-1">
+                Admin Operations
+              </span>
+
+              <Link
+                href="/admin"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="flex items-center justify-between p-3.5 rounded-xl bg-amber-50 border border-amber-300 hover:bg-amber-100 transition-colors text-amber-900 font-bold"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="material-symbols-outlined text-[22px] text-amber-800">admin_panel_settings</span>
+                  <div className="flex flex-col">
+                    <span>Operations Command Center</span>
+                    <span className="text-[11px] font-normal text-amber-800">Fleet dispatch, analytics &amp; diagnostics</span>
+                  </div>
+                </div>
+                <span className="text-[10px] font-bold bg-amber-200 text-amber-900 px-2 py-0.5 rounded">ADMIN</span>
+              </Link>
+
+              <Link
+                href="/admin?tab=orders"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="flex items-center justify-between p-3 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors text-on-surface font-semibold"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="material-symbols-outlined text-[20px] text-on-surface-variant">list_alt</span>
+                  <span>All Inspection Orders</span>
+                </div>
+                <span className="material-symbols-outlined text-[18px] text-on-surface-variant">chevron_right</span>
+              </Link>
+
+              <Link
+                href="/admin?tab=registrations"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="flex items-center justify-between p-3 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors text-on-surface font-semibold"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="material-symbols-outlined text-[20px] text-on-surface-variant">engineering</span>
+                  <span>Inspector Applicants</span>
+                </div>
+                <span className="material-symbols-outlined text-[18px] text-on-surface-variant">chevron_right</span>
+              </Link>
+
+              <Link
+                href="/"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="flex items-center gap-3 p-3 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors text-on-surface font-semibold"
+              >
+                <span className="material-symbols-outlined text-[20px] text-on-surface-variant">home</span>
+                <span>Home Page</span>
+              </Link>
+            </div>
+          )}
+
+          {/* 4. GUEST MENU (Public & login options only) */}
+          {!user && (
+            <div className="flex flex-col gap-2">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant px-1">
+                Explore Platform
+              </span>
+
+              <Link
+                href="/book"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="flex items-center justify-between p-3.5 rounded-xl bg-primary-container/10 border border-primary/25 text-primary font-bold hover:bg-primary-container/20 transition-colors"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="material-symbols-outlined text-[22px] text-primary">add_circle</span>
+                  <div className="flex flex-col">
+                    <span>Book Inspection</span>
+                    <span className="text-[11px] font-normal text-on-surface-variant">210-point on-site mechanical audit</span>
+                  </div>
+                </div>
+                <span className="text-xs bg-primary text-white px-2 py-0.5 rounded-full font-bold">
+                  From ₹1,499
+                </span>
+              </Link>
+
+              <Link
+                href="/sample-report"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="flex items-center justify-between p-3 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors text-on-surface font-semibold"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="material-symbols-outlined text-[20px] text-primary">troubleshoot</span>
+                  <span>Sample Audit Dossier</span>
+                </div>
+                <span className="text-[11px] text-on-surface-variant font-mono font-medium">210 Points</span>
+              </Link>
+
+              <Link
+                href="/"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="flex items-center gap-3 p-3 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors text-on-surface font-semibold"
+              >
+                <span className="material-symbols-outlined text-[20px] text-on-surface-variant">home</span>
+                <span>Home Page</span>
+              </Link>
+
+              <div className="pt-2 border-t border-surface-container-high flex flex-col gap-1.5">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant px-1">
+                  Technician Operations
+                </span>
+                <Link
+                  href="/inspector/login"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="flex items-center justify-between p-3 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors text-on-surface font-semibold text-sm"
+                >
+                  <div className="flex items-center gap-3">
+                    <span className="material-symbols-outlined text-[20px] text-on-surface-variant">engineering</span>
+                    <span>Inspector Terminal Login</span>
+                  </div>
+                  <span className="material-symbols-outlined text-[18px] text-on-surface-variant">chevron_right</span>
+                </Link>
+                <Link
+                  href="/inspector/register"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="flex items-center justify-between p-3 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors text-on-surface font-semibold text-sm"
+                >
+                  <div className="flex items-center gap-3">
+                    <span className="material-symbols-outlined text-[20px] text-on-surface-variant">person_add</span>
+                    <span>Apply as Certified Inspector</span>
+                  </div>
+                  <span className="material-symbols-outlined text-[18px] text-on-surface-variant">chevron_right</span>
+                </Link>
               </div>
-              <span className="text-[11px] text-on-surface-variant font-mono font-medium">210 Points</span>
-            </Link>
-
-            <Link
-              href="/"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center gap-3 p-3 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors text-on-surface font-semibold"
-            >
-              <span className="material-symbols-outlined text-[20px] text-on-surface-variant">home</span>
-              <span>Home Page</span>
-            </Link>
-          </div>
-
-          {/* Section 2: Portals & Workspaces */}
-          <div className="flex flex-col gap-1.5">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant px-1">
-              Dedicated Portals
-            </span>
-
-            <Link
-              href="/dashboard"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center justify-between p-3 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors text-on-surface font-semibold"
-            >
-              <div className="flex items-center gap-3">
-                <span className="material-symbols-outlined text-[20px] text-primary">dashboard</span>
-                <span>Client Buyer Dashboard</span>
-              </div>
-              <span className="material-symbols-outlined text-[18px] text-on-surface-variant">chevron_right</span>
-            </Link>
-
-            <Link
-              href="/inspector-portal"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center justify-between p-3 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors text-on-surface font-semibold"
-            >
-              <div className="flex items-center gap-3">
-                <span className="material-symbols-outlined text-[20px] text-on-surface-variant">assignment_turned_in</span>
-                <span>Inspector Dispatch Hub</span>
-              </div>
-              <span className="material-symbols-outlined text-[18px] text-on-surface-variant">chevron_right</span>
-            </Link>
-
-            <Link
-              href="/field-workspace"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center justify-between p-3 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors text-on-surface font-semibold"
-            >
-              <div className="flex items-center gap-3">
-                <span className="material-symbols-outlined text-[20px] text-on-surface-variant">engineering</span>
-                <span>Field Technician Console</span>
-              </div>
-              <span className="material-symbols-outlined text-[18px] text-on-surface-variant">chevron_right</span>
-            </Link>
-
-            <Link
-              href="/admin"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center justify-between p-3 rounded-xl bg-amber-50 border border-amber-200/80 hover:bg-amber-100 transition-colors text-amber-900 font-semibold"
-            >
-              <div className="flex items-center gap-3">
-                <span className="material-symbols-outlined text-[20px] text-amber-800">admin_panel_settings</span>
-                <span>Admin Operations Center</span>
-              </div>
-              <span className="text-[10px] font-bold bg-amber-200 text-amber-900 px-2 py-0.5 rounded">RESTRICTED</span>
-            </Link>
-          </div>
+            </div>
+          )}
 
           {/* Active Cities Strip */}
-          <div className="mt-2 p-3 bg-surface-container-low rounded-xl border border-outline-variant/30 flex flex-col gap-1 text-center text-xs text-on-surface-variant font-mono">
+          <div className="mt-auto pt-4 border-t border-surface-container-high flex flex-col gap-1 text-center text-xs text-on-surface-variant font-mono">
             <span className="font-bold text-on-surface text-[11px]">ACTIVE CITY HUBS</span>
             <span>BLR • DEL-NCR • BOM • PNQ • HYD • COK</span>
           </div>
         </div>
       )}
 
-      {/* Persistent Mobile Bottom Navigation Bar */}
+      {/* Persistent Mobile Bottom Navigation Bar (ROLE-TAILORED) */}
       <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-[100] bg-white/95 backdrop-blur-md border-t border-surface-container-high shadow-[0_-2px_10px_rgba(0,0,0,0.06)] px-2 py-1.5 flex items-center justify-around h-16">
+        {/* Item 1: Home */}
         <Link
           href="/"
           className={`flex flex-col items-center justify-center py-1 px-3 rounded-lg transition-colors ${
@@ -478,18 +627,46 @@ export default function Header() {
           <span className="text-[10px] font-medium">Home</span>
         </Link>
 
-        <Link
-          href="/book"
-          className={`flex flex-col items-center justify-center py-1 px-4 rounded-xl transition-all shadow-sm ${
-            pathname === '/book'
-              ? 'bg-primary text-white font-bold scale-105'
-              : 'bg-primary-container text-on-primary-container font-bold'
-          }`}
-        >
-          <span className="material-symbols-outlined text-[20px]">add_circle</span>
-          <span className="text-[10px]">Book</span>
-        </Link>
+        {/* Item 2: Primary Role Action */}
+        {isInspector ? (
+          <Link
+            href="/field-workspace"
+            className={`flex flex-col items-center justify-center py-1 px-3 rounded-xl transition-all shadow-sm ${
+              pathname === '/field-workspace'
+                ? 'bg-primary text-white font-bold scale-105'
+                : 'bg-primary-container text-on-primary-container font-bold'
+            }`}
+          >
+            <span className="material-symbols-outlined text-[20px]">engineering</span>
+            <span className="text-[10px]">Field</span>
+          </Link>
+        ) : isAdmin ? (
+          <Link
+            href="/admin?tab=orders"
+            className={`flex flex-col items-center justify-center py-1 px-3 rounded-xl transition-all shadow-sm ${
+              pathname.includes('orders')
+                ? 'bg-amber-800 text-white font-bold scale-105'
+                : 'bg-amber-700 text-white font-bold'
+            }`}
+          >
+            <span className="material-symbols-outlined text-[20px]">list_alt</span>
+            <span className="text-[10px]">Orders</span>
+          </Link>
+        ) : (
+          <Link
+            href="/book"
+            className={`flex flex-col items-center justify-center py-1 px-4 rounded-xl transition-all shadow-sm ${
+              pathname === '/book'
+                ? 'bg-primary text-white font-bold scale-105'
+                : 'bg-primary-container text-on-primary-container font-bold'
+            }`}
+          >
+            <span className="material-symbols-outlined text-[20px]">add_circle</span>
+            <span className="text-[10px]">Book</span>
+          </Link>
+        )}
 
+        {/* Item 3: Sample Report */}
         <Link
           href="/sample-report"
           className={`flex flex-col items-center justify-center py-1 px-3 rounded-lg transition-colors ${
@@ -502,22 +679,56 @@ export default function Header() {
           <span className="text-[10px] font-medium">Report</span>
         </Link>
 
-        <Link
-          href={portalHref}
-          className={`flex flex-col items-center justify-center py-1 px-3 rounded-lg transition-colors ${
-            pathname === '/dashboard' || pathname.startsWith('/admin') || pathname.startsWith('/inspector')
-              ? 'text-primary font-bold'
-              : 'text-on-surface-variant hover:text-on-surface'
-          }`}
-        >
-          <span className="material-symbols-outlined text-[22px]">
-            {user ? 'account_circle' : 'login'}
-          </span>
-          <span className="text-[10px] font-medium truncate max-w-[60px]">
-            {portalLabel}
-          </span>
-        </Link>
+        {/* Item 4: Role Portal */}
+        {isBuyer && (
+          <Link
+            href="/dashboard"
+            className={`flex flex-col items-center justify-center py-1 px-3 rounded-lg transition-colors ${
+              pathname === '/dashboard' ? 'text-primary font-bold' : 'text-on-surface-variant hover:text-on-surface'
+            }`}
+          >
+            <span className="material-symbols-outlined text-[22px]">dashboard</span>
+            <span className="text-[10px] font-medium">Dashboard</span>
+          </Link>
+        )}
 
+        {isInspector && (
+          <Link
+            href="/inspector-portal"
+            className={`flex flex-col items-center justify-center py-1 px-3 rounded-lg transition-colors ${
+              pathname === '/inspector-portal' ? 'text-primary font-bold' : 'text-on-surface-variant hover:text-on-surface'
+            }`}
+          >
+            <span className="material-symbols-outlined text-[22px]">assignment_turned_in</span>
+            <span className="text-[10px] font-medium">Hub</span>
+          </Link>
+        )}
+
+        {isAdmin && (
+          <Link
+            href="/admin"
+            className={`flex flex-col items-center justify-center py-1 px-3 rounded-lg transition-colors ${
+              pathname === '/admin' ? 'text-amber-800 font-bold' : 'text-on-surface-variant hover:text-on-surface'
+            }`}
+          >
+            <span className="material-symbols-outlined text-[22px]">admin_panel_settings</span>
+            <span className="text-[10px] font-medium">Admin</span>
+          </Link>
+        )}
+
+        {!user && (
+          <Link
+            href="/login"
+            className={`flex flex-col items-center justify-center py-1 px-3 rounded-lg transition-colors ${
+              pathname === '/login' ? 'text-primary font-bold' : 'text-on-surface-variant hover:text-on-surface'
+            }`}
+          >
+            <span className="material-symbols-outlined text-[22px]">login</span>
+            <span className="text-[10px] font-medium">Login</span>
+          </Link>
+        )}
+
+        {/* Item 5: Menu Toggle */}
         <button
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
           className={`flex flex-col items-center justify-center py-1 px-3 rounded-lg transition-colors ${

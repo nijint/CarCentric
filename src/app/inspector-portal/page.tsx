@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { createClient } from '@/lib/supabase/client';
 
@@ -20,8 +21,16 @@ interface InspectorDispatch {
 }
 
 export default function InspectorPortalPage() {
+  const router = useRouter();
   const { user } = useAuth();
   const isInspector = user?.role === 'inspector';
+
+  // Strict role guard: Buyers have no business on the inspector portal
+  useEffect(() => {
+    if (user && user.role === 'buyer') {
+      router.replace('/dashboard');
+    }
+  }, [user, router]);
 
   const [dispatches, setDispatches] = useState<InspectorDispatch[]>([]);
   const [loading, setLoading] = useState(true);
@@ -96,6 +105,16 @@ export default function InspectorPortalPage() {
 
     loadDispatches();
   }, [user]);
+
+  if (user && user.role === 'buyer') {
+    return (
+      <div className="w-full min-h-[calc(100vh-5rem)] flex flex-col items-center justify-center p-6 text-center">
+        <span className="material-symbols-outlined text-primary text-[48px] animate-spin mb-4">sync</span>
+        <h2 className="text-xl font-bold text-on-surface">Redirecting to Your Buyer Dashboard...</h2>
+        <p className="text-sm text-on-surface-variant mt-2">Inspector tools are reserved for certified diagnostic technicians.</p>
+      </div>
+    );
+  }
 
   return (
     <div className="w-full min-h-screen bg-surface py-space-xl px-gutter-desktop">

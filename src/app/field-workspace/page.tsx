@@ -39,11 +39,28 @@ function FieldWorkspaceContent() {
 
   const rawOrderId = searchParams.get('orderId') || searchParams.get('id');
 
+  // Strict role guard: Buyers cannot access field diagnostic console
+  useEffect(() => {
+    if (user && user.role === 'buyer') {
+      router.replace('/dashboard');
+    }
+  }, [user, router]);
+
   // Active Vehicle & Dispatches
   const [currentOrderId, setCurrentOrderId] = useState<string | null>(rawOrderId);
   const [order, setOrder] = useState<OrderDetails | null>(null);
   const [assignedDispatches, setAssignedDispatches] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+
+  if (user && user.role === 'buyer') {
+    return (
+      <div className="w-full min-h-[calc(100vh-5rem)] flex flex-col items-center justify-center p-6 text-center">
+        <span className="material-symbols-outlined text-primary text-[48px] animate-spin mb-4">sync</span>
+        <h2 className="text-xl font-bold text-on-surface">Redirecting to Your Buyer Dashboard...</h2>
+        <p className="text-sm text-on-surface-variant mt-2">Field workspace is reserved for diagnostic technicians.</p>
+      </div>
+    );
+  }
 
   // Active Audit Section
   const [activeSection, setActiveSection] = useState<'paint' | 'obd' | 'chassis' | 'photos' | 'verdict'>('paint');
