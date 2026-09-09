@@ -34,7 +34,7 @@ export default function HomePage() {
             <div className="flex flex-col gap-space-xs">
               <div className="inline-flex items-center gap-space-xs px-space-sm py-space-xxs bg-primary-fixed text-on-primary-fixed rounded-full w-fit font-label-mono-sm text-xs uppercase tracking-wider">
                 <span className="material-symbols-outlined text-[15px]">shield</span>
-                Forensic Mechanical Due Diligence
+                Independent Pre-Owned Car Inspection
               </div>
               <h1 className="font-headline-display text-4xl lg:text-5xl font-bold text-on-surface tracking-tight leading-tight mt-space-xs">
                 Don&apos;t Buy a Used Car{' '}
@@ -46,9 +46,35 @@ export default function HomePage() {
                 Know Your Car Before You Buy.
               </p>
             </div>
-            <p className="font-body-lg text-base text-on-surface-variant max-w-xl">
-              Get a standardized, 210-point physical engineering inspection before wiring funds to any seller across OLX, CarDekho, Spinny, private owners, or local dealers. Independent verification with evidence-based digital telemetry.
+            
+            <p className="font-body-lg text-base text-on-surface-variant max-w-xl leading-relaxed">
+              Book a certified pre-owned car inspection online in 2 minutes. Our independent specialist travels directly to the seller&apos;s location—whether private owners, OLX, CarDekho, Spinny, or local dealers—to conduct a rigorous 210-point mechanical check before you wire any money. You receive an instant digital dossier with photos, fault codes, and a clear buy or skip verdict on your phone.
             </p>
+
+            {/* 3 Quick Process Highlights for Instant Clarity */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <div className="flex items-center gap-2 p-2.5 rounded-lg bg-surface-container-low border border-outline-variant/30">
+                <span className="material-symbols-outlined text-primary text-[20px] shrink-0">touch_app</span>
+                <div className="flex flex-col">
+                  <span className="text-xs font-bold text-on-surface">1. Book Online</span>
+                  <span className="text-[10px] text-on-surface-variant">Car model &amp; seller address</span>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 p-2.5 rounded-lg bg-surface-container-low border border-outline-variant/30">
+                <span className="material-symbols-outlined text-primary text-[20px] shrink-0">engineering</span>
+                <div className="flex flex-col">
+                  <span className="text-xs font-bold text-on-surface">2. Doorstep Audit</span>
+                  <span className="text-[10px] text-on-surface-variant">210+ points checked on-site</span>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 p-2.5 rounded-lg bg-surface-container-low border border-outline-variant/30">
+                <span className="material-symbols-outlined text-primary text-[20px] shrink-0">verified</span>
+                <div className="flex flex-col">
+                  <span className="text-xs font-bold text-on-surface">3. Phone Report</span>
+                  <span className="text-[10px] text-on-surface-variant">Delivered in 3 hours</span>
+                </div>
+              </div>
+            </div>
 
             {/* CTAs */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-space-sm pt-space-xs">

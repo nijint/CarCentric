@@ -30,8 +30,8 @@ export function CarShieldIcon({ className = 'w-10 h-10' }: { className?: string 
     >
       <defs>
         <linearGradient id="carShieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#EA580C" />
-          <stop offset="100%" stop-color="#C2410C" />
+          <stop offset="0%" stopColor="#EA580C" />
+          <stop offset="100%" stopColor="#C2410C" />
         </linearGradient>
       </defs>
 
