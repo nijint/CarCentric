@@ -10,6 +10,7 @@ import {
   validateVehicleRegNo,
   validateVIN,
   validateIndianPhone,
+  validateIndianPincode,
   sanitizeString,
   sanitizeText,
 } from '@/lib/security/validation';
@@ -48,6 +49,9 @@ export async function POST(request: NextRequest) {
       locationPin,
       dealerName,
       landmark,
+      streetAddress,
+      pincode,
+      hasPinnedLocation,
       latitude,
       longitude,
       sellerPhone,
@@ -75,6 +79,19 @@ export async function POST(request: NextRequest) {
       );
     }
     const cleanRegNo = regValidation.normalized!;
+
+    // Optional PIN Code Validation (if provided)
+    let cleanPincode = '';
+    if (pincode && String(pincode).trim()) {
+      const pinValidation = validateIndianPincode(String(pincode));
+      if (!pinValidation.isValid) {
+        return NextResponse.json(
+          { success: false, error: pinValidation.error },
+          { status: 400 }
+        );
+      }
+      cleanPincode = pinValidation.normalized!;
+    }
 
     // Optional VIN Validation
     let cleanVin: string | null = null;
@@ -133,13 +150,16 @@ export async function POST(request: NextRequest) {
 
     // 7. Format Location
     const cleanDealer = sanitizeString(dealerName, 100);
+    const cleanStreet = sanitizeString(streetAddress, 150);
     const cleanLandmark = sanitizeString(landmark, 150);
     const cleanLocationPin = sanitizeString(locationPin, 200);
 
     const locationParts = [
       cleanDealer ? `Dealer: ${cleanDealer}` : null,
-      cleanLandmark || cleanLocationPin || null,
-      latitude && longitude ? `GPS: ${Number(latitude).toFixed(4)}, ${Number(longitude).toFixed(4)}` : null,
+      cleanStreet || null,
+      cleanLandmark ? `Landmark: ${cleanLandmark}` : null,
+      cleanCity ? `${cleanCity}${cleanPincode ? ` - ${cleanPincode}` : ''}` : null,
+      hasPinnedLocation && latitude && longitude ? `GPS: ${Number(latitude).toFixed(4)}, ${Number(longitude).toFixed(4)}` : null,
     ].filter(Boolean);
     const formattedLocation = locationParts.length > 0 ? locationParts.join(' • ') : (cleanLocationPin || cleanCity);
 

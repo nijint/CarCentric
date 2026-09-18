@@ -5,10 +5,13 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import { createClient } from '@/lib/supabase/client';
+import OsmMapPickerModal from '@/components/OsmMapPickerModal';
 
 interface DealerPreset {
   name: string;
+  street: string;
   landmark: string;
+  pincode: string;
   lat: number;
   lng: number;
 }
@@ -17,55 +20,55 @@ const CITY_PRESETS: Record<string, { center: { lat: number; lng: number }; hubs:
   Bengaluru: {
     center: { lat: 12.9716, lng: 77.5946 },
     hubs: [
-      { name: 'Spinny Park Hub, Yelahanka', landmark: 'Bellary Rd, Near Airport Toll', lat: 13.1007, lng: 77.5963 },
-      { name: 'Cars24 Mega Hub, Koramangala', landmark: '80 Feet Rd, Near Sony World Signal', lat: 12.9352, lng: 77.6245 },
-      { name: 'Indiranagar Pre-Owned Corridor', landmark: '100ft Rd, Opposite Metro Pillar 44', lat: 12.9784, lng: 77.6408 },
-      { name: 'Whitefield Auto Zone', landmark: 'ITPL Main Rd, Near Hope Farm', lat: 12.9854, lng: 77.7312 },
+      { name: 'Spinny Park Hub, Yelahanka', street: 'Bellary Rd, Near Airport Toll', landmark: 'Near Airport Toll Plaza', pincode: '560064', lat: 13.1007, lng: 77.5963 },
+      { name: 'Cars24 Mega Hub, Koramangala', street: '80 Feet Rd, 4th Block', landmark: 'Near Sony World Signal', pincode: '560034', lat: 12.9352, lng: 77.6245 },
+      { name: 'Indiranagar Pre-Owned Corridor', street: '100ft Rd', landmark: 'Opposite Metro Pillar 44', pincode: '560038', lat: 12.9784, lng: 77.6408 },
+      { name: 'Whitefield Auto Zone', street: 'ITPL Main Rd', landmark: 'Near Hope Farm Circle', pincode: '560066', lat: 12.9854, lng: 77.7312 },
     ],
   },
   Kochi: {
     center: { lat: 9.9816, lng: 76.2999 },
     hubs: [
-      { name: 'Edappally Pre-Owned Auto Hub', landmark: 'Toll Junction, NH 66 Bypass', lat: 10.0261, lng: 76.3082 },
-      { name: 'Kalamassery Automotive Strip', landmark: 'Near HMT Junction', lat: 10.0538, lng: 76.3235 },
-      { name: 'Maradu Premium Car Yard', landmark: 'Kundanur Junction, NH 47', lat: 9.9329, lng: 76.3312 },
+      { name: 'Edappally Pre-Owned Auto Hub', street: 'Toll Junction, NH 66 Bypass', landmark: 'Near Lulu Mall Exit', pincode: '682024', lat: 10.0261, lng: 76.3082 },
+      { name: 'Kalamassery Automotive Strip', street: 'HMT Road, Premier Junction', landmark: 'Near HMT Junction', pincode: '682033', lat: 10.0538, lng: 76.3235 },
+      { name: 'Maradu Premium Car Yard', street: 'NH 47, Kundanur Junction', landmark: 'Near Le Meridien', pincode: '682304', lat: 9.9329, lng: 76.3312 },
     ],
   },
   'Delhi NCR': {
     center: { lat: 28.6139, lng: 77.209 },
     hubs: [
-      { name: 'Cars24 Mega Yard, Gurgaon', landmark: 'Sector 29, Leisure Valley Rd', lat: 28.4682, lng: 77.0632 },
-      { name: 'Preet Vihar Pre-Owned Yard', landmark: 'Vikas Marg, East Delhi', lat: 28.6401, lng: 77.2915 },
-      { name: 'Noida Sector 63 Auto Hub', landmark: 'Main Electronic City Rd', lat: 28.6256, lng: 77.3792 },
+      { name: 'Cars24 Mega Yard, Gurgaon', street: 'Sector 29, Leisure Valley Rd', landmark: 'Near IFFCO Chowk Metro', pincode: '122002', lat: 28.4682, lng: 77.0632 },
+      { name: 'Preet Vihar Pre-Owned Yard', street: 'Vikas Marg, East Delhi', landmark: 'Near Preet Vihar Metro', pincode: '110092', lat: 28.6401, lng: 77.2915 },
+      { name: 'Noida Sector 63 Auto Hub', street: 'Main Electronic City Rd', landmark: 'Near Fortis Hospital', pincode: '201301', lat: 28.6256, lng: 77.3792 },
     ],
   },
   Mumbai: {
     center: { lat: 19.076, lng: 72.8777 },
     hubs: [
-      { name: 'Bandra-Kurla Complex Yard', landmark: 'BKC Connector, Near Trade Centre', lat: 19.0657, lng: 72.8687 },
-      { name: 'Navi Mumbai Vashi Auto Market', landmark: 'APMC Sector 19, Turbhe', lat: 19.0771, lng: 73.0033 },
-      { name: 'Andheri West Link Road Dealers', landmark: 'New Link Rd, Oshiwara', lat: 19.1412, lng: 72.8332 },
+      { name: 'Bandra-Kurla Complex Yard', street: 'BKC Connector, G Block', landmark: 'Near Trade Centre', pincode: '400051', lat: 19.0657, lng: 72.8687 },
+      { name: 'Navi Mumbai Vashi Auto Market', street: 'APMC Sector 19, Turbhe', landmark: 'Near Turbhe Railway Station', pincode: '400703', lat: 19.0771, lng: 73.0033 },
+      { name: 'Andheri West Link Road Dealers', street: 'New Link Rd, Oshiwara', landmark: 'Near Mega Mall', pincode: '400053', lat: 19.1412, lng: 72.8332 },
     ],
   },
   Hyderabad: {
     center: { lat: 17.385, lng: 78.4867 },
     hubs: [
-      { name: 'Madhapur HiTech Car Hub', landmark: 'Near Cyber Towers, Inorbit Mall Rd', lat: 17.4399, lng: 78.3908 },
-      { name: 'Gachibowli Financial District Yard', landmark: 'ORR Junction', lat: 17.4401, lng: 78.3489 },
+      { name: 'Madhapur HiTech Car Hub', street: 'Inorbit Mall Rd, Mindspace', landmark: 'Near Cyber Towers', pincode: '500081', lat: 17.4399, lng: 78.3908 },
+      { name: 'Gachibowli Financial District Yard', street: 'ORR Service Rd', landmark: 'Near Wipro Circle', pincode: '500032', lat: 17.4401, lng: 78.3489 },
     ],
   },
   Chennai: {
     center: { lat: 13.0827, lng: 80.2707 },
     hubs: [
-      { name: 'OMR Pre-Owned Hub, Perungudi', landmark: 'Old Mahabalipuram Rd, Tollgate', lat: 12.9654, lng: 80.2461 },
-      { name: 'Anna Nagar Auto Strip', landmark: '2nd Avenue, Roundtana', lat: 13.085, lng: 80.2101 },
+      { name: 'OMR Pre-Owned Hub, Perungudi', street: 'Old Mahabalipuram Rd', landmark: 'Near Perungudi Tollgate', pincode: '600096', lat: 12.9654, lng: 80.2461 },
+      { name: 'Anna Nagar Auto Strip', street: '2nd Avenue, Roundtana', landmark: 'Near Anna Nagar Tower', pincode: '600040', lat: 13.085, lng: 80.2101 },
     ],
   },
   Pune: {
     center: { lat: 18.5204, lng: 73.8567 },
     hubs: [
-      { name: 'Baner Auto Boulevard', landmark: 'Baner Rd, Near Pan Card Club Rd', lat: 18.559, lng: 73.7868 },
-      { name: 'Viman Nagar Car Yard', landmark: 'Airport Rd, Near Phoenix Mall', lat: 18.5679, lng: 73.9143 },
+      { name: 'Baner Auto Boulevard', street: 'Baner Rd', landmark: 'Near Pan Card Club Rd', pincode: '411045', lat: 18.559, lng: 73.7868 },
+      { name: 'Viman Nagar Car Yard', street: 'Airport Rd', landmark: 'Near Phoenix Marketcity', pincode: '411014', lat: 18.5679, lng: 73.9143 },
     ],
   },
 };
@@ -78,15 +81,19 @@ export default function BookPage() {
   const [makeModel, setMakeModel] = useState('');
   const [city, setCity] = useState('Bengaluru');
 
-  // Location & Map State
+  // Mandatory Direct Address Fields
+  const [streetAddress, setStreetAddress] = useState('80 Feet Rd, 4th Block');
+  const [landmark, setLandmark] = useState('Near Sony World Signal');
+  const [pincode, setPincode] = useState('560034');
   const [dealerName, setDealerName] = useState('Cars24 Mega Hub, Koramangala');
-  const [landmark, setLandmark] = useState('80 Feet Rd, Near Sony World Signal');
+  const [sellerPhone, setSellerPhone] = useState('');
+
+  // Optional Map Pinning State (OpenStreetMap)
+  const [hasPinnedLocation, setHasPinnedLocation] = useState(false);
   const [latitude, setLatitude] = useState(12.9352);
   const [longitude, setLongitude] = useState(77.6245);
-  const [locatingGps, setLocatingGps] = useState(false);
-  const [mapPinPos, setMapPinPos] = useState({ x: 55, y: 48 }); // Percentage on map canvas
+  const [isMapModalOpen, setIsMapModalOpen] = useState(false);
 
-  const [sellerPhone, setSellerPhone] = useState('');
   const [selectedTier, setSelectedTier] = useState<'standard' | 'pro' | 'luxury'>('pro');
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -97,158 +104,157 @@ export default function BookPage() {
     luxury: 5999,
   };
 
-  // Update map pin coordinates when city changes
+  // Update default coordinates & presets when city changes
   useEffect(() => {
     const config = CITY_PRESETS[city] || CITY_PRESETS['Bengaluru'];
     if (config.hubs.length > 0) {
       const defaultHub = config.hubs[0];
       setDealerName(defaultHub.name);
+      setStreetAddress(defaultHub.street);
       setLandmark(defaultHub.landmark);
+      setPincode(defaultHub.pincode);
       setLatitude(defaultHub.lat);
       setLongitude(defaultHub.lng);
-      setMapPinPos({ x: 50, y: 50 });
+      // Map pinning is optional: keep unpinned by default
+      setHasPinnedLocation(false);
     }
   }, [city]);
 
-  // Handle clicking on map graphic to move pin
-  const handleMapClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const clickX = e.clientX - rect.left;
-    const clickY = e.clientY - rect.top;
-
-    const percentX = Math.max(5, Math.min(95, (clickX / rect.width) * 100));
-    const percentY = Math.max(5, Math.min(95, (clickY / rect.height) * 100));
-
-    setMapPinPos({ x: percentX, y: percentY });
-
-    // Compute synthetic GPS offset around city center
-    const base = CITY_PRESETS[city]?.center || { lat: 12.9716, lng: 77.5946 };
-    const offsetLat = ((50 - percentY) / 100) * 0.08;
-    const offsetLng = ((percentX - 50) / 100) * 0.08;
-
-    const newLat = Number((base.lat + offsetLat).toFixed(4));
-    const newLng = Number((base.lng + offsetLng).toFixed(4));
-
-    setLatitude(newLat);
-    setLongitude(newLng);
-    setLandmark(`Custom Pinned Location (${newLat}°N, ${newLng}°E)`);
-  };
-
-  // Handle HTML5 Geolocation
-  const handleLocateMe = () => {
-    if (typeof window !== 'undefined' && 'geolocation' in navigator) {
-      setLocatingGps(true);
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          const lat = Number(pos.coords.latitude.toFixed(4));
-          const lng = Number(pos.coords.longitude.toFixed(4));
-          setLatitude(lat);
-          setLongitude(lng);
-          setLandmark(`Current Device GPS Coordinates (${lat}°N, ${lng}°E)`);
-          setDealerName('Client / Seller On-Site Vehicle Location');
-          setMapPinPos({ x: 50, y: 50 });
-          setLocatingGps(false);
-        },
-        () => {
-          setLocatingGps(false);
-          alert('Could not retrieve device location. You can select a preset or tap the map directly.');
-        },
-        { enableHighAccuracy: true, timeout: 8000 }
-      );
-    }
-  };
-
   const handleSelectPreset = (hub: DealerPreset) => {
     setDealerName(hub.name);
+    setStreetAddress(hub.street);
     setLandmark(hub.landmark);
+    setPincode(hub.pincode);
     setLatitude(hub.lat);
     setLongitude(hub.lng);
+    setHasPinnedLocation(true);
+    setErrorMsg(null);
+  };
 
-    // Compute approximate pin pos
-    const base = CITY_PRESETS[city]?.center || { lat: 12.9716, lng: 77.5946 };
-    const px = 50 + ((hub.lng - base.lng) / 0.08) * 50;
-    const py = 50 - ((hub.lat - base.lat) / 0.08) * 50;
-    setMapPinPos({
-      x: Math.max(10, Math.min(90, px)),
-      y: Math.max(10, Math.min(90, py)),
-    });
+  const handleOpenMapWithAddress = () => {
+    setIsMapModalOpen(true);
+  };
+
+  const handleRemovePin = () => {
+    setHasPinnedLocation(false);
   };
 
   const handleNextStep = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (step < 3) {
-      setStep(step + 1);
-    } else {
-      if (!user) {
-        setErrorMsg('Please sign in to complete your inspection booking.');
+    setErrorMsg(null);
+
+    if (step === 1) {
+      if (!regNo.trim() || !makeModel.trim()) {
+        setErrorMsg('Please enter vehicle registration number and make/model.');
         return;
       }
+      setStep(2);
+      return;
+    }
 
-      setSubmitting(true);
-      setErrorMsg(null);
+    if (step === 2) {
+      // Validate mandatory address fields
+      if (!streetAddress.trim()) {
+        setErrorMsg('Street address / yard location is mandatory.');
+        return;
+      }
+      if (!landmark.trim()) {
+        setErrorMsg('Landmark is mandatory.');
+        return;
+      }
+      if (!pincode.trim() || !/^[1-9][0-9]{5}$/.test(pincode.trim())) {
+        setErrorMsg('Please enter a valid 6-digit postal PIN code (e.g. 560034 or 682024).');
+        return;
+      }
+      if (!sellerPhone.trim()) {
+        setErrorMsg('Seller or dealership contact number is mandatory.');
+        return;
+      }
+      setStep(3);
+      return;
+    }
 
-      try {
-        const tierMap: Record<string, 'STANDARD' | 'PRO' | 'LUXURY'> = {
-          standard: 'STANDARD',
-          pro: 'PRO',
-          luxury: 'LUXURY',
-        };
+    // STEP 3: SUBMIT BOOKING
+    if (!user) {
+      setErrorMsg('Please sign in to complete your inspection booking.');
+      return;
+    }
 
-        const locationPinString = `${dealerName} • ${landmark} • GPS: ${latitude.toFixed(4)}, ${longitude.toFixed(4)}`;
+    setSubmitting(true);
+    setErrorMsg(null);
 
-        // 1. Submit through backend automated dispatch engine
-        const res = await fetch('/api/orders/create', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            clientId: user.id,
-            vehicleName: makeModel || 'Vehicle Inspection',
-            regNo: regNo || 'KA 01 XX 0000',
-            city,
-            locationPin: locationPinString,
-            dealerName,
-            landmark,
-            latitude,
-            longitude,
-            sellerPhone: sellerPhone || '9876543210',
-            tier: tierMap[selectedTier] || 'PRO',
-            price: prices[selectedTier] || 2999,
-          }),
+    try {
+      const tierMap: Record<string, 'STANDARD' | 'PRO' | 'LUXURY'> = {
+        standard: 'STANDARD',
+        pro: 'PRO',
+        luxury: 'LUXURY',
+      };
+
+      const locationParts = [
+        dealerName ? `Dealer: ${dealerName}` : null,
+        streetAddress,
+        landmark ? `Landmark: ${landmark}` : null,
+        `${city} - ${pincode}`,
+        hasPinnedLocation ? `GPS: ${latitude.toFixed(4)}, ${longitude.toFixed(4)}` : null,
+      ].filter(Boolean);
+
+      const locationPinString = locationParts.join(' • ');
+
+      // 1. Submit through backend automated dispatch engine
+      const res = await fetch('/api/orders/create', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          clientId: user.id,
+          vehicleName: makeModel || 'Vehicle Inspection',
+          regNo: regNo || 'KA 01 XX 0000',
+          city,
+          locationPin: locationPinString,
+          dealerName,
+          streetAddress,
+          landmark,
+          pincode,
+          hasPinnedLocation,
+          latitude: hasPinnedLocation ? latitude : null,
+          longitude: hasPinnedLocation ? longitude : null,
+          sellerPhone: sellerPhone || '9876543210',
+          tier: tierMap[selectedTier] || 'PRO',
+          price: prices[selectedTier] || 2999,
+        }),
+      });
+
+      const json = await res.json();
+
+      if (!res.ok || !json.success) {
+        // Fallback to direct client insert if API endpoint is unavailable
+        const supabase = createClient();
+        const cityCode = city.substring(0, 3).toUpperCase();
+        const orderNo = `CC-${cityCode}-${Math.floor(1000 + Math.random() * 9000)}`;
+
+        const { error: directErr } = await supabase.from('inspection_orders').insert({
+          order_no: orderNo,
+          client_id: user.id,
+          vehicle_name: makeModel || 'Vehicle Inspection',
+          reg_no: regNo || 'KA 01 XX 0000',
+          city,
+          location_pin: locationPinString,
+          seller_phone: sellerPhone || '9876543210',
+          tier: tierMap[selectedTier] || 'PRO',
+          price: prices[selectedTier] || 2999,
+          status: 'BOOKED',
         });
 
-        const json = await res.json();
-
-        if (!res.ok || !json.success) {
-          // Fallback to direct client insert if API endpoint is unavailable
-          const supabase = createClient();
-          const cityCode = city.substring(0, 3).toUpperCase();
-          const orderNo = `CC-${cityCode}-${Math.floor(1000 + Math.random() * 9000)}`;
-
-          const { error: directErr } = await supabase.from('inspection_orders').insert({
-            order_no: orderNo,
-            client_id: user.id,
-            vehicle_name: makeModel || 'Vehicle Inspection',
-            reg_no: regNo || 'KA 01 XX 0000',
-            city,
-            location_pin: locationPinString,
-            seller_phone: sellerPhone || '9876543210',
-            tier: tierMap[selectedTier] || 'PRO',
-            price: prices[selectedTier] || 2999,
-            status: 'BOOKED',
-          });
-
-          if (directErr) {
-            setErrorMsg(directErr.message);
-            setSubmitting(false);
-            return;
-          }
+        if (directErr) {
+          setErrorMsg(directErr.message);
+          setSubmitting(false);
+          return;
         }
-
-        router.push('/dashboard?booked=true');
-      } catch (err: any) {
-        setErrorMsg(err?.message || 'Failed to submit inspection order.');
-        setSubmitting(false);
       }
+
+      router.push('/dashboard?booked=true');
+    } catch (err: any) {
+      setErrorMsg(err?.message || 'Failed to submit inspection order.');
+      setSubmitting(false);
     }
   };
 
@@ -258,45 +264,66 @@ export default function BookPage() {
     <div className="w-full min-h-screen bg-surface py-space-2xl px-gutter-desktop">
       <div className="max-w-4xl mx-auto flex flex-col gap-space-lg">
         {/* Top Progress Tracker */}
-        <div className="flex flex-col gap-space-xs">
-          <div className="flex items-center justify-between text-xs font-label-mono-sm text-on-surface-variant">
-            <span className="font-bold text-primary">FIELD AUDIT DISPATCH ENGINE</span>
-            <span>STEP {step} OF 3</span>
+        <div className="flex items-center justify-between border-b border-outline-variant/30 pb-space-md">
+          <div className="flex items-center gap-2">
+            <span className="w-6 h-6 rounded-full bg-primary-container text-on-primary-container text-xs font-bold flex items-center justify-center font-mono">
+              1
+            </span>
+            <span className={`text-xs font-bold ${step >= 1 ? 'text-on-surface' : 'text-on-surface-variant'}`}>
+              Vehicle
+            </span>
           </div>
-          <div className="w-full h-2 bg-surface-container-high rounded-full overflow-hidden flex">
-            <div
-              className="h-full bg-primary transition-all duration-300"
-              style={{ width: `${(step / 3) * 100}%` }}
-            ></div>
+          <div className="w-12 h-px bg-outline-variant/40" />
+          <div className="flex items-center gap-2">
+            <span
+              className={`w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center font-mono ${
+                step >= 2
+                  ? 'bg-primary-container text-on-primary-container'
+                  : 'bg-surface-container-high text-on-surface-variant'
+              }`}
+            >
+              2
+            </span>
+            <span className={`text-xs font-bold ${step >= 2 ? 'text-on-surface' : 'text-on-surface-variant'}`}>
+              Address &amp; Location
+            </span>
+          </div>
+          <div className="w-12 h-px bg-outline-variant/40" />
+          <div className="flex items-center gap-2">
+            <span
+              className={`w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center font-mono ${
+                step >= 3
+                  ? 'bg-primary-container text-on-primary-container'
+                  : 'bg-surface-container-high text-on-surface-variant'
+              }`}
+            >
+              3
+            </span>
+            <span className={`text-xs font-bold ${step >= 3 ? 'text-on-surface' : 'text-on-surface-variant'}`}>
+              Diagnostic Tier
+            </span>
           </div>
         </div>
 
-        {/* Main Card */}
-        <div className="bg-surface-container-lowest rounded-2xl border border-outline-variant/40 shadow-xl p-space-xl flex flex-col gap-space-lg">
-          
-          {errorMsg && (
-            <div className="p-3 bg-rose-50 border border-rose-300 rounded-lg text-rose-900 text-xs font-body-sm flex items-start justify-between gap-2">
-              <span>{errorMsg}</span>
-              {!user && (
-                <Link href="/login" className="font-bold underline text-rose-950 whitespace-nowrap">
-                  Sign In Now →
-                </Link>
-              )}
-            </div>
-          )}
+        {/* Global Error Notice */}
+        {errorMsg && (
+          <div className="p-3.5 bg-error-container text-on-error-container text-xs rounded-xl border border-error/20 flex items-center gap-2">
+            <span className="material-symbols-outlined text-[18px]">error</span>
+            <span>{errorMsg}</span>
+          </div>
+        )}
 
+        <div className="bg-surface-container p-space-xl rounded-2xl border border-outline-variant/40 shadow-xs">
           {/* ========================================================================= */}
-          {/* STEP 1: TARGET VEHICLE DETAILS */}
+          {/* STEP 1: VEHICLE SPECIFICATIONS */}
           {/* ========================================================================= */}
           {step === 1 && (
             <form onSubmit={handleNextStep} className="flex flex-col gap-space-lg">
               <div className="flex flex-col gap-1 border-b border-outline-variant/30 pb-space-sm">
                 <span className="font-label-mono-sm text-xs font-bold text-primary uppercase tracking-widest">
-                  STEP 1: TARGET VEHICLE DETAILS
+                  STEP 1: VEHICLE SPECIFICATIONS
                 </span>
-                <h1 className="font-headline-md text-2xl font-bold text-on-surface">
-                  Which car do you want inspected?
-                </h1>
+                <h1 className="font-headline-md text-2xl font-bold text-on-surface">Target Vehicle Details</h1>
                 <p className="font-body-sm text-xs text-on-surface-variant">
                   We need the vehicle model and registration to match OBD diagnostic protocols and calibrate ultrasonic micrometer tolerance specs.
                 </p>
@@ -337,7 +364,7 @@ export default function BookPage() {
                   type="submit"
                   className="px-space-xl py-3 bg-primary-container text-on-primary-container font-headline-sm font-bold text-sm rounded-lg hover:bg-primary transition-colors flex items-center gap-2 shadow-md shadow-primary/20"
                 >
-                  <span>Continue to Map &amp; Dealer Location</span>
+                  <span>Continue to Address &amp; Location</span>
                   <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
                 </button>
               </div>
@@ -345,19 +372,19 @@ export default function BookPage() {
           )}
 
           {/* ========================================================================= */}
-          {/* STEP 2: INTERACTIVE MAP PINPOINT & DEALER LOCATION */}
+          {/* STEP 2: DIRECT ADDRESS (MANDATORY) & OSM PIN (OPTIONAL) */}
           {/* ========================================================================= */}
           {step === 2 && (
             <form onSubmit={handleNextStep} className="flex flex-col gap-space-lg">
               <div className="flex flex-col gap-1 border-b border-outline-variant/30 pb-space-sm">
                 <span className="font-label-mono-sm text-xs font-bold text-primary uppercase tracking-widest">
-                  STEP 2: VEHICLE &amp; DEALER LOCATION PINPOINT
+                  STEP 2: VEHICLE &amp; DEALER ADDRESS
                 </span>
                 <h1 className="font-headline-md text-2xl font-bold text-on-surface">
                   Where is the car located?
                 </h1>
                 <p className="font-body-sm text-xs text-on-surface-variant">
-                  Pinpoint the exact pre-owned dealership yard or seller address on the map. Our mobile technician will navigate directly to this spot.
+                  Enter the direct address with PIN code. Map pinning on OpenStreetMap is completely optional.
                 </p>
               </div>
 
@@ -382,82 +409,165 @@ export default function BookPage() {
                   </select>
                 </div>
 
-                {/* Interactive Map Canvas Section */}
-                <div className="flex flex-col gap-2">
-                  <div className="flex items-center justify-between">
-                    <span className="font-label-mono-sm text-xs text-on-surface uppercase font-bold flex items-center gap-1.5">
-                      <span className="material-symbols-outlined text-primary text-[18px]">pin_drop</span>
-                      <span>Interactive GPS Map Pinpoint</span>
-                    </span>
-                    <button
-                      type="button"
-                      onClick={handleLocateMe}
-                      disabled={locatingGps}
-                      className="text-xs font-label-mono-sm font-bold text-primary hover:text-primary-container flex items-center gap-1 bg-surface-container px-2.5 py-1 rounded-md border border-outline-variant/30"
-                    >
-                      <span className="material-symbols-outlined text-[15px]">my_location</span>
-                      <span>{locatingGps ? 'Locating...' : 'Use My GPS Location'}</span>
-                    </button>
+                {/* Direct Address Inputs (MANDATORY) */}
+                <div className="flex flex-col gap-1.5">
+                  <label className="font-label-mono-sm text-xs text-on-surface uppercase font-bold">
+                    Street Address / Dealership Yard / House *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. 80 Feet Road, 4th Block or Plot 12, Auto Yard Strip"
+                    value={streetAddress}
+                    onChange={(e) => setStreetAddress(e.target.value)}
+                    className="px-3.5 py-2.5 bg-surface-container-lowest border border-outline-variant/40 rounded-lg font-body-md text-sm text-on-surface focus:outline-none focus:border-primary"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="flex flex-col gap-1.5">
+                    <label className="font-label-mono-sm text-xs text-on-surface uppercase font-bold">
+                      Landmark *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="e.g. Near Sony World Signal or Opposite Metro Pillar 42"
+                      value={landmark}
+                      onChange={(e) => setLandmark(e.target.value)}
+                      className="px-3.5 py-2.5 bg-surface-container-lowest border border-outline-variant/40 rounded-lg font-body-md text-sm text-on-surface focus:outline-none focus:border-primary"
+                    />
                   </div>
 
-                  {/* Interactive Visual Map Container */}
-                  <div
-                    onClick={handleMapClick}
-                    className="relative w-full h-64 bg-slate-900 rounded-2xl overflow-hidden border border-outline-variant/50 shadow-inner cursor-crosshair select-none group"
-                    title="Click anywhere on the map to drop the inspection pin"
-                  >
-                    {/* Simulated Map Grids and Road Network */}
-                    <div className="absolute inset-0 opacity-30 pointer-events-none bg-[radial-gradient(#38bdf8_1px,transparent_1px)] [background-size:16px_16px]"></div>
-                    
-                    {/* Road Network Overlays */}
-                    <svg className="absolute inset-0 w-full h-full opacity-40 pointer-events-none" xmlns="http://www.w3.org/2000/svg">
-                      <line x1="0" y1="50%" x2="100%" y2="50%" stroke="#64748b" strokeWidth="6" />
-                      <line x1="0" y1="50%" x2="100%" y2="50%" stroke="#fbbf24" strokeWidth="2" strokeDasharray="10,10" />
-                      <line x1="50%" y1="0" x2="50%" y2="100%" stroke="#64748b" strokeWidth="5" />
-                      <line x1="20%" y1="0" x2="80%" y2="100%" stroke="#475569" strokeWidth="3" />
-                      <line x1="10%" y1="80%" x2="90%" y2="20%" stroke="#475569" strokeWidth="3" />
-                      <circle cx="50%" cy="50%" r="40" fill="none" stroke="#38bdf8" strokeWidth="1" strokeDasharray="4,4" />
-                    </svg>
-
-                    {/* City Landmark Labels */}
-                    <div className="absolute top-3 left-3 bg-black/60 backdrop-blur-xs text-white px-2.5 py-1 rounded-md font-label-mono-sm text-[10px] flex items-center gap-1.5 border border-white/10">
-                      <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                      <span>CARCENTRIC ACTIVE SECTOR: {city.toUpperCase()}</span>
+                  <div className="flex flex-col gap-1.5">
+                    <div className="flex items-center justify-between">
+                      <label className="font-label-mono-sm text-xs text-on-surface uppercase font-bold">
+                        Postal PIN Code (Mandatory) *
+                      </label>
+                      <span className="text-[11px] font-mono text-primary font-semibold">6 Digits</span>
                     </div>
-
-                    <div className="absolute bottom-3 right-3 bg-black/70 backdrop-blur-xs text-white px-2.5 py-1 rounded-md font-mono text-[11px] border border-white/10">
-                      GPS: {latitude.toFixed(4)}° N, {longitude.toFixed(4)}° E
-                    </div>
-
-                    {/* Interactive Marker Drop */}
-                    <div
-                      className="absolute transform -translate-x-1/2 -translate-y-full transition-all duration-200 pointer-events-none"
-                      style={{ left: `${mapPinPos.x}%`, top: `${mapPinPos.y}%` }}
-                    >
-                      <div className="flex flex-col items-center">
-                        <div className="px-2.5 py-1 bg-primary text-on-primary text-[10px] font-bold font-label-mono-sm rounded-lg shadow-lg whitespace-nowrap mb-1 flex items-center gap-1 animate-bounce">
-                          <span className="material-symbols-outlined text-[14px]">directions_car</span>
-                          <span>Car Location Pinned</span>
-                        </div>
-                        <div className="relative">
-                          <span className="material-symbols-outlined text-rose-500 text-4xl drop-shadow-[0_4px_8px_rgba(0,0,0,0.8)]">
-                            location_on
-                          </span>
-                          <span className="absolute bottom-1 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-white"></span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="absolute bottom-3 left-3 text-[11px] text-white/70 font-label-mono-sm hidden sm:block">
-                      Tap anywhere on map grid to reposition pin
-                    </div>
+                    <input
+                      type="text"
+                      required
+                      maxLength={6}
+                      pattern="[1-9][0-9]{5}"
+                      placeholder="e.g. 560034 or 682024"
+                      value={pincode}
+                      onChange={(e) => setPincode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                      className="px-3.5 py-2.5 bg-surface-container-lowest border border-outline-variant/40 rounded-lg font-mono text-sm font-bold text-on-surface focus:outline-none focus:border-primary"
+                    />
                   </div>
                 </div>
 
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="flex flex-col gap-1.5">
+                    <label className="font-label-mono-sm text-xs text-on-surface uppercase font-bold">
+                      Dealer / Yard / Private Seller Name (Optional)
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Spinny Hub, Cars24 Yard, or Private Seller"
+                      value={dealerName}
+                      onChange={(e) => setDealerName(e.target.value)}
+                      className="px-3.5 py-2.5 bg-surface-container-lowest border border-outline-variant/40 rounded-lg font-body-md text-sm text-on-surface focus:outline-none focus:border-primary"
+                    />
+                  </div>
+
+                  <div className="flex flex-col gap-1.5">
+                    <label className="font-label-mono-sm text-xs text-on-surface uppercase font-bold">
+                      Seller / Yard Contact (+91) *
+                    </label>
+                    <input
+                      type="tel"
+                      required
+                      placeholder="98765 43210"
+                      value={sellerPhone}
+                      onChange={(e) => setSellerPhone(e.target.value)}
+                      className="px-3.5 py-2.5 bg-surface-container-lowest border border-outline-variant/40 rounded-lg font-mono text-sm text-on-surface focus:outline-none focus:border-primary"
+                    />
+                  </div>
+                </div>
+
+                {/* ================================================================= */}
+                {/* OPTIONAL OPENSTREETMAP PIN SECTION */}
+                {/* ================================================================= */}
+                <div className="mt-1">
+                  {!hasPinnedLocation ? (
+                    <div className="p-4 rounded-xl border border-dashed border-outline-variant/60 bg-surface-container-low flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div className="flex items-start gap-3">
+                        <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                          <span className="material-symbols-outlined text-[22px]">map</span>
+                        </div>
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <h4 className="text-xs font-bold text-on-surface font-headline-sm uppercase">
+                              Pin Exact Spot on Map (Optional)
+                            </h4>
+                            <span className="px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant text-[10px] font-mono font-bold">
+                              OPTIONAL
+                            </span>
+                          </div>
+                          <p className="text-xs text-on-surface-variant mt-0.5">
+                            Have an exact gate or basement parking spot? Pin it directly on OpenStreetMap or locate using your PIN code.
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <button
+                          type="button"
+                          onClick={handleOpenMapWithAddress}
+                          className="px-3.5 py-2 bg-primary text-on-primary font-bold text-xs rounded-lg hover:bg-primary/90 flex items-center gap-1.5 transition-colors shadow-xs"
+                        >
+                          <span className="material-symbols-outlined text-[16px]">pin_drop</span>
+                          <span>Pin on OSM Map</span>
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    /* Displayed as small section after customer chooses to pin */
+                    <div className="p-3.5 rounded-xl border border-emerald-500/40 bg-emerald-500/5 flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-9 h-9 rounded-lg bg-emerald-500/15 text-emerald-500 flex items-center justify-center shrink-0">
+                          <span className="material-symbols-outlined text-[20px]">check_circle</span>
+                        </div>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs font-bold text-on-surface">Exact Spot Pinned on Map</span>
+                            <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-mono text-[10px] font-bold">
+                              OSM VERIFIED
+                            </span>
+                          </div>
+                          <p className="text-xs text-on-surface-variant font-mono truncate">
+                            GPS: {latitude.toFixed(5)}° N, {longitude.toFixed(5)}° E
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => setIsMapModalOpen(true)}
+                          className="px-2.5 py-1.5 text-xs text-primary hover:text-primary-container font-semibold flex items-center gap-1 border border-outline-variant/30 rounded-md bg-surface-container"
+                        >
+                          <span className="material-symbols-outlined text-[14px]">edit_location</span>
+                          <span>Change</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleRemovePin}
+                          className="px-2.5 py-1.5 text-xs text-error hover:bg-error/10 font-medium rounded-md"
+                          title="Remove map pin and use address only"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
                 {/* Quick Dealer Hub Presets */}
-                <div className="flex flex-col gap-1.5">
+                <div className="flex flex-col gap-1.5 pt-1">
                   <span className="font-label-mono-sm text-[11px] text-on-surface-variant font-bold uppercase">
-                    Select Popular Pre-Owned Hub / Dealership Preset:
+                    Or Select Popular Pre-Owned Hub / Dealership Preset:
                   </span>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {currentPresets.map((hub, idx) => (
@@ -477,55 +587,12 @@ export default function BookPage() {
                             <span className="material-symbols-outlined text-primary text-[16px]">check_circle</span>
                           )}
                         </div>
-                        <span className="text-[11px] text-on-surface-variant truncate">{hub.landmark}</span>
+                        <span className="text-[11px] text-on-surface-variant truncate">
+                          {hub.landmark} • PIN: {hub.pincode}
+                        </span>
                       </button>
                     ))}
                   </div>
-                </div>
-
-                {/* Specific Dealer Name & Address Inputs */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="flex flex-col gap-1.5">
-                    <label className="font-label-mono-sm text-xs text-on-surface uppercase font-bold">
-                      Dealer / Yard / Private Seller Name *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="e.g. Spinny Hub, Cars24 Yard, or Private Seller"
-                      value={dealerName}
-                      onChange={(e) => setDealerName(e.target.value)}
-                      className="px-3.5 py-2.5 bg-surface-container-lowest border border-outline-variant/40 rounded-lg font-body-md text-sm text-on-surface focus:outline-none focus:border-primary"
-                    />
-                  </div>
-
-                  <div className="flex flex-col gap-1.5">
-                    <label className="font-label-mono-sm text-xs text-on-surface uppercase font-bold">
-                      Address Landmark &amp; Street *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="e.g. 100ft Rd, near Metro Pillar 42"
-                      value={landmark}
-                      onChange={(e) => setLandmark(e.target.value)}
-                      className="px-3.5 py-2.5 bg-surface-container-lowest border border-outline-variant/40 rounded-lg font-body-md text-sm text-on-surface focus:outline-none focus:border-primary"
-                    />
-                  </div>
-                </div>
-
-                <div className="flex flex-col gap-1.5">
-                  <label className="font-label-mono-sm text-xs text-on-surface uppercase font-bold">
-                    Seller / Dealership Contact Number (+91) *
-                  </label>
-                  <input
-                    type="tel"
-                    required
-                    placeholder="98765 43210"
-                    value={sellerPhone}
-                    onChange={(e) => setSellerPhone(e.target.value)}
-                    className="px-3.5 py-2.5 bg-surface-container-lowest border border-outline-variant/40 rounded-lg font-mono text-sm text-on-surface focus:outline-none focus:border-primary"
-                  />
                 </div>
 
                 {/* Automated Local Dispatch Indicator */}
@@ -539,7 +606,7 @@ export default function BookPage() {
                       <span className="px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800 text-[10px] font-mono font-bold">ACTIVE</span>
                     </span>
                     <span className="text-[11px] text-on-surface-variant font-body-sm">
-                      Our dispatch engine will pair your inspection with a certified technician based in <strong className="text-primary font-bold">{city}</strong> who will navigate directly to this pinned location via Google Maps.
+                      Our dispatch engine pairs your order with a certified technician based in <strong className="text-primary font-bold">{city}</strong> who navigates directly to this address {hasPinnedLocation ? 'and pinned GPS coordinates' : 'via Google Maps'}.
                     </span>
                   </div>
                 </div>
@@ -612,12 +679,22 @@ export default function BookPage() {
                   <strong className="font-label-mono-sm">{makeModel} ({regNo})</strong>
                 </div>
                 <div className="flex justify-between font-body-sm text-xs text-on-surface">
-                  <span>Pinned Dealer / Location:</span>
-                  <strong className="font-body-sm">{dealerName}, {landmark} ({city})</strong>
+                  <span>Inspection Address:</span>
+                  <strong className="font-body-sm text-right">
+                    {streetAddress}, {landmark}, {city} - {pincode}
+                  </strong>
                 </div>
                 <div className="flex justify-between font-body-sm text-xs text-on-surface">
-                  <span>GPS Coordinates:</span>
-                  <strong className="font-mono text-primary font-bold">{latitude.toFixed(4)}° N, {longitude.toFixed(4)}° E</strong>
+                  <span>Map Location:</span>
+                  {hasPinnedLocation ? (
+                    <strong className="font-mono text-primary font-bold">
+                      GPS: {latitude.toFixed(4)}° N, {longitude.toFixed(4)}° E (OSM Pinned)
+                    </strong>
+                  ) : (
+                    <span className="text-on-surface-variant font-mono text-xs">
+                      Direct Address Dispatch (PIN: {pincode})
+                    </span>
+                  )}
                 </div>
                 <div className="flex justify-between font-body-sm text-xs text-on-surface border-t border-outline-variant/30 pt-2 font-bold text-sm">
                   <span>Inspection Fee (Settled at Unlock / Cash):</span>
@@ -665,6 +742,21 @@ export default function BookPage() {
           )}
         </div>
       </div>
+
+      {/* Real OpenStreetMap Modal */}
+      <OsmMapPickerModal
+        isOpen={isMapModalOpen}
+        initialLat={latitude}
+        initialLng={longitude}
+        city={city}
+        defaultSearchQuery={`${streetAddress} ${landmark} ${pincode}`.trim()}
+        onConfirm={(newLat, newLng) => {
+          setLatitude(newLat);
+          setLongitude(newLng);
+          setHasPinnedLocation(true);
+        }}
+        onClose={() => setIsMapModalOpen(false)}
+      />
     </div>
   );
 }

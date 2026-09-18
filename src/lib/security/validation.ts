@@ -20,6 +20,21 @@ export function validateIndianPhone(phone: string): { isValid: boolean; normaliz
   return { isValid: true, normalized: clean };
 }
 
+// 1.1 Indian Postal PIN Code Validation (6 digits, cannot start with 0)
+export function validateIndianPincode(pincode: string): { isValid: boolean; normalized?: string; error?: string } {
+  if (!pincode || typeof pincode !== 'string') {
+    return { isValid: false, error: 'Postal PIN code is required.' };
+  }
+
+  const clean = pincode.trim().replace(/\s+/g, '');
+
+  if (!/^[1-9][0-9]{5}$/.test(clean)) {
+    return { isValid: false, error: 'Enter a valid 6-digit Indian postal PIN code (e.g. 560034 or 682024).' };
+  }
+
+  return { isValid: true, normalized: clean };
+}
+
 // 2. Indian Vehicle Registration Number Validation (e.g. KA01AB1234, DL3CAA1234, MH121234)
 export function validateVehicleRegNo(regNo: string): { isValid: boolean; normalized?: string; error?: string } {
   if (!regNo || typeof regNo !== 'string') {
