@@ -102,33 +102,40 @@ export async function findMatchingTechnician(orderCity: string): Promise<Matched
     return null;
   }
 
-  // 4. Calculate active workload for each candidate (orders in BOOKED or IN_PROGRESS)
+  // 4. Calculate active workload and check if currently conducting an inspection (IN_PROGRESS)
   const candidateIds = cityInspectors.map((i) => i.id);
   const { data: activeOrders } = await supabase
     .from('inspection_orders')
-    .select('inspector_id')
+    .select('inspector_id, status')
     .in('inspector_id', candidateIds)
     .in('status', ['BOOKED', 'IN_PROGRESS']);
 
   const loadMap = new Map<string, number>();
+  const busySet = new Set<string>(); // Inspectors currently under a car (IN_PROGRESS)
   for (const id of candidateIds) loadMap.set(id, 0);
+
   if (activeOrders) {
     for (const ord of activeOrders) {
       if (ord.inspector_id) {
         loadMap.set(ord.inspector_id, (loadMap.get(ord.inspector_id) || 0) + 1);
+        if (ord.status === 'IN_PROGRESS') {
+          busySet.add(ord.inspector_id);
+        }
       }
     }
   }
 
-  // 5. Score and sort candidates:
+  // 5. Score candidates:
   //    - Approved status (weight +10)
-  //    - Lowest active workload (primary sort)
-  //    - Highest experience years (secondary sort)
+  //    - NOT currently busy with an active job (vital concurrency protection)
+  //    - Lowest active workload
+  //    - Highest experience years
   const scoredCandidates: MatchedTechnician[] = cityInspectors.map((prof) => {
     const reg = regMap.get(prof.id) || regEmailMap.get(prof.email?.toLowerCase() || '');
     const isApproved = reg ? reg.status === 'APPROVED' : true;
     const expYears = Number(reg?.exp_years || 5);
     const activeWorkload = loadMap.get(prof.id) || 0;
+    const isBusy = busySet.has(prof.id);
 
     return {
       id: prof.id,
@@ -140,10 +147,19 @@ export async function findMatchingTechnician(orderCity: string): Promise<Matched
       assignedInspectorId: reg?.assigned_inspector_id,
       activeWorkload,
       _isApproved: isApproved,
+      _isBusy: isBusy,
     } as any;
   });
 
-  scoredCandidates.sort((a: any, b: any) => {
+  // Filter out any inspector who is currently on a job (IN_PROGRESS)
+  const availableCandidates = scoredCandidates.filter((c: any) => !c._isBusy && c.activeWorkload < 3);
+
+  if (availableCandidates.length === 0) {
+    console.info(`[AutoAssign] No free inspector in ${orderCity} (all candidates are either busy or at capacity).`);
+    return null;
+  }
+
+  availableCandidates.sort((a: any, b: any) => {
     // Approved inspectors first
     if (a._isApproved !== b._isApproved) return a._isApproved ? -1 : 1;
     // Lowest workload first
@@ -152,7 +168,7 @@ export async function findMatchingTechnician(orderCity: string): Promise<Matched
     return b.expYears - a.expYears;
   });
 
-  const bestCandidate = scoredCandidates[0];
+  const bestCandidate = availableCandidates[0];
   return bestCandidate || null;
 }
 
@@ -207,7 +223,7 @@ export async function autoAssignOrder(orderId: string, orderCity: string): Promi
 /**
  * Sweeps all unassigned orders and assigns respective same-location technicians.
  */
-export async function autoAssignAllPendingOrders(): Promise<{
+export async function autoAssignAllPendingOrders(olderThanMinutes?: number): Promise<{
   totalUnassigned: number;
   assignedCount: number;
   unassignedCount: number;
@@ -216,11 +232,18 @@ export async function autoAssignAllPendingOrders(): Promise<{
   const supabase = createAdminClient();
 
   // Find all orders without an inspector
-  const { data: unassignedOrders, error } = await supabase
+  let query = supabase
     .from('inspection_orders')
-    .select('id, order_no, city, status')
+    .select('id, order_no, city, status, created_at')
     .is('inspector_id', null)
     .in('status', ['BOOKED', 'IN_PROGRESS']);
+
+  if (olderThanMinutes && olderThanMinutes > 0) {
+    const cutoffDate = new Date(Date.now() - olderThanMinutes * 60 * 1000).toISOString();
+    query = query.lte('created_at', cutoffDate);
+  }
+
+  const { data: unassignedOrders, error } = await query;
 
   if (error || !unassignedOrders || unassignedOrders.length === 0) {
     return {

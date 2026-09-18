@@ -248,6 +248,7 @@ export default function BookPage() {
           tier: tierMap[selectedTier] || 'PRO',
           price: prices[selectedTier] || 2999,
           status: 'BOOKED',
+          inspector_id: null,
         });
 
         if (directErr) {

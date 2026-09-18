@@ -27,23 +27,6 @@ export async function GET(request: NextRequest) {
 
     const supabase = createAdminClient();
 
-    // Automatically sweep and auto-assign any unassigned orders to local technicians
-    try {
-      const { data: unassignedCheck } = await supabase
-        .from('inspection_orders')
-        .select('id')
-        .is('inspector_id', null)
-        .in('status', ['BOOKED', 'IN_PROGRESS'])
-        .limit(1);
-
-      if (unassignedCheck && unassignedCheck.length > 0) {
-        const { autoAssignAllPendingOrders } = await import('@/lib/dispatch/autoAssign');
-        await autoAssignAllPendingOrders();
-      }
-    } catch (sweepErr) {
-      console.warn('[API/admin/orders] Auto-assign sweep notice:', sweepErr);
-    }
-
     const { data: orders, error } = await supabase
       .from('inspection_orders')
       .select('*')
