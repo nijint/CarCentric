@@ -66,24 +66,50 @@ export async function GET(request: NextRequest) {
 
     const supabase = createAdminClient();
 
-    // Query orders where inspector_id matches the inspector's profile UUID
-    const { data, error } = await supabase
+    // Fetch inspector profile to identify their operating city
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('city')
+      .eq('id', targetUuid)
+      .maybeSingle();
+
+    const inspectorCity = profile?.city || '';
+
+    // 1. Query orders assigned directly to this inspector
+    const { data: assignedData, error: assignedError } = await supabase
       .from('inspection_orders')
       .select('*')
       .eq('inspector_id', targetUuid)
       .order('created_at', { ascending: false })
       .limit(50);
 
-    if (error) {
-      return safeErrorResponse(error, 'Failed to retrieve assigned dispatches.', {
+    if (assignedError) {
+      return safeErrorResponse(assignedError, 'Failed to retrieve assigned dispatches.', {
         status: 500,
         logPrefix: 'API/inspector/dispatches',
       });
     }
 
+    // 2. Query available unclaimed jobs in the local city pool (inspector_id IS NULL, status = 'BOOKED')
+    let openJobsQuery = supabase
+      .from('inspection_orders')
+      .select('*')
+      .is('inspector_id', null)
+      .eq('status', 'BOOKED')
+      .order('created_at', { ascending: false })
+      .limit(30);
+
+    if (inspectorCity) {
+      openJobsQuery = openJobsQuery.ilike('city', `%${inspectorCity}%`);
+    }
+
+    const { data: openData } = await openJobsQuery;
+
     return NextResponse.json({
       success: true,
-      dispatches: data || [],
+      dispatches: assignedData || [],
+      availableJobs: openData || [],
+      inspectorCity,
     });
   } catch (err) {
     return safeErrorResponse(err, 'Server error loading dispatches.', {

@@ -81,17 +81,18 @@ export default function BookPage() {
   const [makeModel, setMakeModel] = useState('');
   const [city, setCity] = useState('Bengaluru');
 
-  // Mandatory Direct Address Fields
-  const [streetAddress, setStreetAddress] = useState('80 Feet Rd, 4th Block');
-  const [landmark, setLandmark] = useState('Near Sony World Signal');
-  const [pincode, setPincode] = useState('560034');
-  const [dealerName, setDealerName] = useState('Cars24 Mega Hub, Koramangala');
+  // Mandatory Direct Address Fields (unselected by default)
+  const [streetAddress, setStreetAddress] = useState('');
+  const [landmark, setLandmark] = useState('');
+  const [pincode, setPincode] = useState('');
+  const [dealerName, setDealerName] = useState('');
   const [sellerPhone, setSellerPhone] = useState('');
+  const [selectedPreset, setSelectedPreset] = useState<string | null>(null);
 
-  // Optional Map Pinning State (OpenStreetMap)
+  // Optional Map Pinning State (OpenStreetMap) - unpinned by default
   const [hasPinnedLocation, setHasPinnedLocation] = useState(false);
-  const [latitude, setLatitude] = useState(12.9352);
-  const [longitude, setLongitude] = useState(77.6245);
+  const [latitude, setLatitude] = useState(12.9716);
+  const [longitude, setLongitude] = useState(77.5946);
   const [isMapModalOpen, setIsMapModalOpen] = useState(false);
 
   const [selectedTier, setSelectedTier] = useState<'standard' | 'pro' | 'luxury'>('pro');
@@ -104,30 +105,34 @@ export default function BookPage() {
     luxury: 5999,
   };
 
-  // Update default coordinates & presets when city changes
+  // Update default coordinates when city changes without auto-selecting any preset
   useEffect(() => {
     const config = CITY_PRESETS[city] || CITY_PRESETS['Bengaluru'];
-    if (config.hubs.length > 0) {
-      const defaultHub = config.hubs[0];
-      setDealerName(defaultHub.name);
-      setStreetAddress(defaultHub.street);
-      setLandmark(defaultHub.landmark);
-      setPincode(defaultHub.pincode);
-      setLatitude(defaultHub.lat);
-      setLongitude(defaultHub.lng);
-      // Map pinning is optional: keep unpinned by default
-      setHasPinnedLocation(false);
-    }
+    setLatitude(config.center.lat);
+    setLongitude(config.center.lng);
+    setSelectedPreset(null);
+    setHasPinnedLocation(false);
   }, [city]);
 
   const handleSelectPreset = (hub: DealerPreset) => {
-    setDealerName(hub.name);
-    setStreetAddress(hub.street);
-    setLandmark(hub.landmark);
-    setPincode(hub.pincode);
-    setLatitude(hub.lat);
-    setLongitude(hub.lng);
-    setHasPinnedLocation(true);
+    if (selectedPreset === hub.name) {
+      // Toggle off if already selected
+      setSelectedPreset(null);
+      setDealerName('');
+      setStreetAddress('');
+      setLandmark('');
+      setPincode('');
+      setHasPinnedLocation(false);
+    } else {
+      setSelectedPreset(hub.name);
+      setDealerName(hub.name);
+      setStreetAddress(hub.street);
+      setLandmark(hub.landmark);
+      setPincode(hub.pincode);
+      setLatitude(hub.lat);
+      setLongitude(hub.lng);
+      setHasPinnedLocation(true);
+    }
     setErrorMsg(null);
   };
 
@@ -137,6 +142,7 @@ export default function BookPage() {
 
   const handleRemovePin = () => {
     setHasPinnedLocation(false);
+    setSelectedPreset(null);
   };
 
   const handleNextStep = async (e: React.FormEvent) => {
@@ -419,7 +425,10 @@ export default function BookPage() {
                     required
                     placeholder="e.g. 80 Feet Road, 4th Block or Plot 12, Auto Yard Strip"
                     value={streetAddress}
-                    onChange={(e) => setStreetAddress(e.target.value)}
+                    onChange={(e) => {
+                      setStreetAddress(e.target.value);
+                      setSelectedPreset(null);
+                    }}
                     className="px-3.5 py-2.5 bg-surface-container-lowest border border-outline-variant/40 rounded-lg font-body-md text-sm text-on-surface focus:outline-none focus:border-primary"
                   />
                 </div>
@@ -434,7 +443,10 @@ export default function BookPage() {
                       required
                       placeholder="e.g. Near Sony World Signal or Opposite Metro Pillar 42"
                       value={landmark}
-                      onChange={(e) => setLandmark(e.target.value)}
+                      onChange={(e) => {
+                        setLandmark(e.target.value);
+                        setSelectedPreset(null);
+                      }}
                       className="px-3.5 py-2.5 bg-surface-container-lowest border border-outline-variant/40 rounded-lg font-body-md text-sm text-on-surface focus:outline-none focus:border-primary"
                     />
                   </div>
@@ -453,7 +465,10 @@ export default function BookPage() {
                       pattern="[1-9][0-9]{5}"
                       placeholder="e.g. 560034 or 682024"
                       value={pincode}
-                      onChange={(e) => setPincode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                      onChange={(e) => {
+                        setPincode(e.target.value.replace(/\D/g, '').slice(0, 6));
+                        setSelectedPreset(null);
+                      }}
                       className="px-3.5 py-2.5 bg-surface-container-lowest border border-outline-variant/40 rounded-lg font-mono text-sm font-bold text-on-surface focus:outline-none focus:border-primary"
                     />
                   </div>
@@ -468,7 +483,10 @@ export default function BookPage() {
                       type="text"
                       placeholder="e.g. Spinny Hub, Cars24 Yard, or Private Seller"
                       value={dealerName}
-                      onChange={(e) => setDealerName(e.target.value)}
+                      onChange={(e) => {
+                        setDealerName(e.target.value);
+                        setSelectedPreset(null);
+                      }}
                       className="px-3.5 py-2.5 bg-surface-container-lowest border border-outline-variant/40 rounded-lg font-body-md text-sm text-on-surface focus:outline-none focus:border-primary"
                     />
                   </div>
@@ -570,43 +588,46 @@ export default function BookPage() {
                     Or Select Popular Pre-Owned Hub / Dealership Preset:
                   </span>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {currentPresets.map((hub, idx) => (
-                      <button
-                        key={idx}
-                        type="button"
-                        onClick={() => handleSelectPreset(hub)}
-                        className={`p-2.5 rounded-xl border text-left flex flex-col gap-0.5 transition-all text-xs ${
-                          dealerName === hub.name
-                            ? 'bg-primary/10 border-primary text-on-surface shadow-xs font-bold'
-                            : 'bg-surface-container-low border-outline-variant/30 text-on-surface-variant hover:bg-surface-container'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between">
-                          <strong className="text-on-surface font-semibold truncate">{hub.name}</strong>
-                          {dealerName === hub.name && (
-                            <span className="material-symbols-outlined text-primary text-[16px]">check_circle</span>
-                          )}
-                        </div>
-                        <span className="text-[11px] text-on-surface-variant truncate">
-                          {hub.landmark} • PIN: {hub.pincode}
-                        </span>
-                      </button>
-                    ))}
+                    {currentPresets.map((hub, idx) => {
+                      const isSelected = selectedPreset === hub.name;
+                      return (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() => handleSelectPreset(hub)}
+                          className={`p-2.5 rounded-xl border text-left flex flex-col gap-0.5 transition-all text-xs ${
+                            isSelected
+                              ? 'bg-primary/10 border-primary text-on-surface shadow-xs font-bold'
+                              : 'bg-surface-container-low border-outline-variant/30 text-on-surface-variant hover:bg-surface-container'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between">
+                            <strong className="text-on-surface font-semibold truncate">{hub.name}</strong>
+                            {isSelected && (
+                              <span className="material-symbols-outlined text-primary text-[16px]">check_circle</span>
+                            )}
+                          </div>
+                          <span className="text-[11px] text-on-surface-variant truncate">
+                            {hub.landmark} • PIN: {hub.pincode}
+                          </span>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
 
-                {/* Automated Local Dispatch Indicator */}
-                <div className="p-3 bg-primary/5 border border-primary/20 rounded-xl flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
-                    <span className="material-symbols-outlined text-[20px]">near_me</span>
+                {/* Dedicated Local Inspection Specialist Guarantee */}
+                <div className="p-3.5 bg-surface-container-low border border-outline-variant/40 rounded-xl flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                    <span className="material-symbols-outlined text-[22px]">verified_user</span>
                   </div>
                   <div className="flex flex-col">
                     <span className="text-xs font-bold text-on-surface font-headline-sm flex items-center gap-1.5">
-                      <span>Automated Same-Location Dispatch</span>
-                      <span className="px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800 text-[10px] font-mono font-bold">ACTIVE</span>
+                      <span>Dedicated Local Inspection Specialist</span>
+                      <span className="px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800 text-[10px] font-mono font-bold">GUARANTEED</span>
                     </span>
                     <span className="text-[11px] text-on-surface-variant font-body-sm">
-                      Our dispatch engine pairs your order with a certified technician based in <strong className="text-primary font-bold">{city}</strong> who navigates directly to this address {hasPinnedLocation ? 'and pinned GPS coordinates' : 'via Google Maps'}.
+                      A certified CarCentric diagnostic technician based in <strong className="text-primary font-bold">{city}</strong> will claim your order, verify vehicle access, and coordinate directly with the seller.
                     </span>
                   </div>
                 </div>

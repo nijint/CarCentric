@@ -735,42 +735,64 @@ export default function AdminPortalPage() {
         {activeTab === 'orders' && (
           <div className="bg-surface-container-lowest rounded-2xl border border-outline-variant/40 shadow-xl overflow-hidden p-space-lg flex flex-col gap-space-md">
             
-            {/* Automated Dispatch Status Banner */}
-            <div className="bg-primary/5 border border-primary/20 rounded-xl p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
-                  <span className="material-symbols-outlined text-[24px]">smart_toy</span>
-                </div>
-                <div className="flex flex-col">
-                  <div className="flex items-center gap-2">
-                    <strong className="font-headline-sm text-sm text-on-surface font-bold">
-                      Automated Same-Location Dispatch Engine
-                    </strong>
-                    <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-mono font-bold flex items-center gap-1">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
-                      ACTIVE (AUTOPILOT)
-                    </span>
-                  </div>
-                  <p className="text-xs text-on-surface-variant font-body-sm">
-                    Client orders are automatically matched and assigned to a certified technician in the exact same city. Admin manual assignment is not required.
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3 w-full md:w-auto justify-end">
-                <button
-                  onClick={handleTriggerAutoDispatch}
-                  disabled={actionLoading === 'auto-dispatch'}
-                  className="px-3.5 py-2 bg-primary text-on-primary hover:bg-primary-container hover:text-on-primary-container text-xs font-headline-sm font-bold rounded-lg transition-colors flex items-center gap-1.5 shadow-xs whitespace-nowrap disabled:opacity-50"
-                  title="Run automatic same-city dispatch for any pending orders"
+            {/* Territory Claim Pool & Fallback Dispatch Banner */}
+            {(() => {
+              const unclaimedCount = orders.filter((o) => o.inspectorId === 'NONE' || o.inspectorName === 'Unassigned').length;
+              return (
+                <div
+                  className={`border rounded-xl p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 transition-all ${
+                    unclaimedCount > 0 ? 'bg-amber-500/10 border-amber-500/30' : 'bg-primary/5 border-primary/20'
+                  }`}
                 >
-                  <span className="material-symbols-outlined text-[16px]">
-                    {actionLoading === 'auto-dispatch' ? 'sync' : 'autorenew'}
-                  </span>
-                  <span>{actionLoading === 'auto-dispatch' ? 'Routing Orders...' : 'Auto-Dispatch Sweep'}</span>
-                </button>
-              </div>
-            </div>
+                  <div className="flex items-center gap-3">
+                    <div
+                      className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+                        unclaimedCount > 0 ? 'bg-amber-500/20 text-amber-700' : 'bg-primary/10 text-primary'
+                      }`}
+                    >
+                      <span className="material-symbols-outlined text-[24px]">
+                        {unclaimedCount > 0 ? 'notification_important' : 'hub'}
+                      </span>
+                    </div>
+                    <div className="flex flex-col">
+                      <div className="flex items-center gap-2">
+                        <strong className="font-headline-sm text-sm text-on-surface font-bold">
+                          Territory Claim Pool &amp; Fallback Dispatch
+                        </strong>
+                        {unclaimedCount > 0 ? (
+                          <span className="px-2 py-0.5 rounded-full bg-amber-200 text-amber-950 text-[10px] font-mono font-bold flex items-center gap-1 animate-pulse">
+                            {unclaimedCount} UNCLAIMED IN POOL
+                          </span>
+                        ) : (
+                          <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-mono font-bold flex items-center gap-1">
+                            ALL DISPATCHES CLAIMED
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-on-surface-variant font-body-sm">
+                        {unclaimedCount > 0
+                          ? `${unclaimedCount} order(s) currently awaiting claim by local technicians. If unclaimed, trigger the auto-dispatch fallback or assign directly below.`
+                          : 'Local technicians claim open orders in their city. Operations fallback assignment is available on standby.'}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-3 w-full md:w-auto justify-end">
+                    <button
+                      onClick={handleTriggerAutoDispatch}
+                      disabled={actionLoading === 'auto-dispatch' || unclaimedCount === 0}
+                      className="px-3.5 py-2 bg-primary text-on-primary hover:bg-primary/90 text-xs font-headline-sm font-bold rounded-lg transition-colors flex items-center gap-1.5 shadow-xs whitespace-nowrap disabled:opacity-50"
+                      title="Auto-dispatch unassigned orders to lead specialists in their territory"
+                    >
+                      <span className="material-symbols-outlined text-[16px]">
+                        {actionLoading === 'auto-dispatch' ? 'sync' : 'autorenew'}
+                      </span>
+                      <span>{actionLoading === 'auto-dispatch' ? 'Routing Orders...' : 'Auto-Assign Fallback'}</span>
+                    </button>
+                  </div>
+                </div>
+              );
+            })()}
 
             {dispatchMessage && (
               <div className="p-3 bg-emerald-50 border border-emerald-300 rounded-lg text-emerald-900 text-xs font-body-sm flex items-center justify-between">

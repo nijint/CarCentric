@@ -163,16 +163,15 @@ export async function POST(request: NextRequest) {
     ].filter(Boolean);
     const formattedLocation = locationParts.length > 0 ? locationParts.join(' • ') : (cleanLocationPin || cleanCity);
 
-    // 8. Automatic Local Dispatch
-    const matchedTechnician = await findMatchingTechnician(cleanCity);
-
+    // 8. Place order into Open City Claim Pool (inspector_id = null)
+    // Certified technicians in this city claim it from their portal, with Admin fallback
     // Strictly enforce clientId from authenticated session (IDOR prevention)
     const effectiveClientId = authUser.role === 'ADMIN' && body.clientId ? body.clientId : authUser.id;
 
     const orderPayload = {
       order_no: orderNo,
       client_id: effectiveClientId,
-      inspector_id: matchedTechnician?.id || null,
+      inspector_id: null,
       vehicle_name: cleanVehicleName,
       reg_no: cleanRegNo,
       vin: cleanVin,
@@ -238,18 +237,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       success: true,
       order: insertedOrder,
-      autoDispatched: Boolean(matchedTechnician),
-      assignedTechnician: matchedTechnician
-        ? {
-            id: matchedTechnician.id,
-            name: matchedTechnician.name,
-            city: matchedTechnician.city,
-            assignedInspectorId: matchedTechnician.assignedInspectorId,
-          }
-        : null,
-      message: matchedTechnician
-        ? `Order placed and automatically dispatched to ${matchedTechnician.name} (${matchedTechnician.city} Field Specialist).`
-        : `Order placed. Standing by for local technician dispatch in ${cleanCity}.`,
+      inClaimPool: true,
+      city: cleanCity,
+      message: `Inspection order confirmed. Placed in ${cleanCity} dispatch pool for local specialist acceptance.`,
     });
   } catch (err) {
     return safeErrorResponse(err, 'Server error creating order.', {
