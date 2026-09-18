@@ -120,12 +120,41 @@ CREATE TABLE IF NOT EXISTS public.report_dossiers (
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- 7. Enable Row Level Security (RLS)
+-- 7. Audit Logs Table (Immutable Security & Compliance History)
+CREATE TABLE IF NOT EXISTS public.audit_logs (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  event_type TEXT NOT NULL,
+  user_id UUID,
+  user_role TEXT,
+  resource_type TEXT,
+  resource_id TEXT,
+  ip_address TEXT,
+  details JSONB DEFAULT '{}'::jsonb,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Active Order Deduplication Indexes (Prevents duplicate active listings of the same vehicle)
+CREATE UNIQUE INDEX IF NOT EXISTS idx_active_orders_vin ON public.inspection_orders (vin)
+WHERE status IN ('BOOKED', 'IN_PROGRESS') AND vin IS NOT NULL AND vin != '';
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_active_orders_reg_no ON public.inspection_orders (reg_no)
+WHERE status IN ('BOOKED', 'IN_PROGRESS');
+
+-- Add verified mileage audit columns to report_dossiers
+DO $$ BEGIN
+  ALTER TABLE public.report_dossiers ADD COLUMN IF NOT EXISTS verified_mileage INT;
+  ALTER TABLE public.report_dossiers ADD COLUMN IF NOT EXISTS mileage_source TEXT;
+  ALTER TABLE public.report_dossiers ADD COLUMN IF NOT EXISTS mileage_verified_at TIMESTAMPTZ;
+EXCEPTION WHEN OTHERS THEN NULL;
+END $$;
+
+-- 8. Enable Row Level Security (RLS)
 ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.inspector_details ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.inspector_registrations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.inspection_orders ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.report_dossiers ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.audit_logs ENABLE ROW LEVEL SECURITY;
 
 -- 8. Admin Security Helper Function
 CREATE OR REPLACE FUNCTION public.is_admin()
@@ -216,6 +245,11 @@ DROP POLICY IF EXISTS "Admin has full access to report_dossiers" ON public.repor
 CREATE POLICY "Admin has full access to report_dossiers" ON public.report_dossiers
   FOR ALL USING (public.is_admin());
 
+-- Audit Logs RLS Policy (Admins can view, only backend system inserts)
+DROP POLICY IF EXISTS "Admin can view audit_logs" ON public.audit_logs;
+CREATE POLICY "Admin can view audit_logs" ON public.audit_logs
+  FOR SELECT USING (public.is_admin());
+
 -- 10. Automatic Profile Creation Trigger on Supabase Auth Signup
 CREATE OR REPLACE FUNCTION public.handle_new_user()
 RETURNS TRIGGER AS $$
@@ -229,7 +263,9 @@ BEGIN
   v_phone := COALESCE(NEW.raw_user_meta_data->>'phone', NEW.phone, '');
   v_city := COALESCE(NEW.raw_user_meta_data->>'city', 'Bengaluru');
 
-  IF NEW.email = 'admin@carcentric.com' OR LOWER(COALESCE(NEW.raw_user_meta_data->>'role', '')) = 'admin' THEN
+  -- Security Hardening: Admin role CANNOT be assigned via user_metadata from signup requests.
+  -- Only the designated system bootstrap admin email is granted ADMIN on creation.
+  IF LOWER(NEW.email) = 'admin@carcentric.com' THEN
     BEGIN
       v_role := 'ADMIN'::user_role;
     EXCEPTION WHEN OTHERS THEN
@@ -256,7 +292,8 @@ BEGIN
     name = EXCLUDED.name,
     phone = COALESCE(EXCLUDED.phone, public.profiles.phone),
     email = COALESCE(EXCLUDED.email, public.profiles.email),
-    role = CASE WHEN public.profiles.role = 'ADMIN' THEN 'ADMIN' ELSE EXCLUDED.role END,
+    -- Role cannot be overwritten or escalated by client updates
+    role = public.profiles.role,
     city = COALESCE(EXCLUDED.city, public.profiles.city),
     updated_at = NOW();
 

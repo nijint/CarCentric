@@ -1,83 +1,94 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { getAuthenticatedUser } from '@/lib/security/auth';
+import { checkRateLimit, RATE_LIMIT_TIERS } from '@/lib/security/rateLimit';
+import { safeErrorResponse } from '@/lib/security/errors';
+import { isUUID, sanitizeString } from '@/lib/security/validation';
 
 export const dynamic = 'force-dynamic';
 
-// GET inspection orders assigned to an inspector (bypasses RLS issues)
+// GET inspection orders assigned to an inspector (Authenticated Inspector or Admin only)
 export async function GET(request: NextRequest) {
+  // 1. Rate Limiting
+  const rateLimitError = checkRateLimit(request, 'inspector_dispatches', RATE_LIMIT_TIERS.REPORTS);
+  if (rateLimitError) return rateLimitError;
+
+  // 2. Authentication Check
+  const authUser = await getAuthenticatedUser();
+  if (!authUser) {
+    return NextResponse.json(
+      { success: false, error: 'Authentication required to view assigned field dispatches.' },
+      { status: 401 }
+    );
+  }
+
   try {
     const { searchParams } = new URL(request.url);
-    const inspectorId = searchParams.get('inspectorId');
-    const techId = searchParams.get('techId');
+    const requestedInspectorId = searchParams.get('inspectorId');
+    const requestedTechId = searchParams.get('techId');
 
-    if (!inspectorId && !techId) {
-      return NextResponse.json(
-        { success: false, error: 'inspectorId or techId is required' },
-        { status: 400 }
-      );
+    // 3. IDOR / Broken Access Control Prevention:
+    // If not Admin, targetUuid MUST be the authenticated user's ID
+    let targetUuid: string = authUser.id;
+
+    if (authUser.role === 'ADMIN') {
+      if (requestedInspectorId && isUUID(requestedInspectorId)) {
+        targetUuid = requestedInspectorId;
+      } else if (requestedTechId && isUUID(requestedTechId)) {
+        targetUuid = requestedTechId;
+      } else if (requestedTechId || requestedInspectorId) {
+        const supabase = createAdminClient();
+        const searchCode = sanitizeString(requestedTechId || requestedInspectorId, 50);
+
+        const { data: reg } = await supabase
+          .from('inspector_registrations')
+          .select('user_id')
+          .eq('assigned_inspector_id', searchCode)
+          .maybeSingle();
+
+        if (reg?.user_id && isUUID(reg.user_id)) {
+          targetUuid = reg.user_id;
+        } else {
+          const { data: detail } = await supabase
+            .from('inspector_details')
+            .select('profile_id')
+            .eq('inspector_id', searchCode)
+            .maybeSingle();
+          if (detail?.profile_id && isUUID(detail.profile_id)) {
+            targetUuid = detail.profile_id;
+          }
+        }
+      }
+    } else {
+      // For non-admin (INSPECTOR), target is strictly their own user.id
+      targetUuid = authUser.id;
     }
 
     const supabase = createAdminClient();
-
-    const isUuid = (val: string) =>
-      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(val);
-
-    let targetUuid: string | null = null;
-    if (inspectorId && isUuid(inspectorId)) {
-      targetUuid = inspectorId;
-    } else if (techId && isUuid(techId)) {
-      targetUuid = techId;
-    } else if (techId || inspectorId) {
-      // Lookup profile UUID from inspector_registrations or inspector_details
-      const searchCode = techId || inspectorId;
-      const { data: reg } = await supabase
-        .from('inspector_registrations')
-        .select('user_id')
-        .eq('assigned_inspector_id', searchCode)
-        .maybeSingle();
-
-      if (reg?.user_id && isUuid(reg.user_id)) {
-        targetUuid = reg.user_id;
-      } else {
-        const { data: detail } = await supabase
-          .from('inspector_details')
-          .select('profile_id')
-          .eq('inspector_id', searchCode)
-          .maybeSingle();
-        if (detail?.profile_id && isUuid(detail.profile_id)) {
-          targetUuid = detail.profile_id;
-        }
-      }
-    }
-
-    if (!targetUuid) {
-      return NextResponse.json({
-        success: true,
-        dispatches: [],
-      });
-    }
 
     // Query orders where inspector_id matches the inspector's profile UUID
     const { data, error } = await supabase
       .from('inspection_orders')
       .select('*')
       .eq('inspector_id', targetUuid)
-      .order('created_at', { ascending: false });
+      .order('created_at', { ascending: false })
+      .limit(50);
 
     if (error) {
-      console.error('[API/inspector/dispatches] Supabase query error:', error);
-      return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+      return safeErrorResponse(error, 'Failed to retrieve assigned dispatches.', {
+        status: 500,
+        logPrefix: 'API/inspector/dispatches',
+      });
     }
 
     return NextResponse.json({
       success: true,
       dispatches: data || [],
     });
-  } catch (err: any) {
-    console.error('[API/inspector/dispatches] Unexpected error:', err);
-    return NextResponse.json(
-      { success: false, error: err?.message || 'Server error loading dispatches' },
-      { status: 500 }
-    );
+  } catch (err) {
+    return safeErrorResponse(err, 'Server error loading dispatches.', {
+      status: 500,
+      logPrefix: 'API/inspector/dispatches',
+    });
   }
 }

@@ -211,7 +211,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       });
 
       if (error) {
-        return { success: false, error: error.message };
+        // Prevent account enumeration by providing generic credential error message
+        return { success: false, error: 'Invalid email or password.' };
       }
 
       if (data?.user) {

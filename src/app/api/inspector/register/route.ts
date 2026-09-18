@@ -1,12 +1,35 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { requireAuth, getAuthenticatedUser } from '@/lib/security/auth';
+import { checkRateLimit, RATE_LIMIT_TIERS, getClientIP } from '@/lib/security/rateLimit';
+import { verifyRequestOrigin } from '@/lib/security/csrfCors';
+import { safeErrorResponse } from '@/lib/security/errors';
+import { logAuditEvent } from '@/lib/security/audit';
+import { maskAadhaar } from '@/lib/aadhaar';
+import { validateBase64DataUrl } from '@/lib/security/fileUpload';
+import {
+  validateIndianPhone,
+  validatePasswordStrength,
+  sanitizeString,
+  sanitizeText,
+  isUUID,
+} from '@/lib/security/validation';
 
 export const dynamic = 'force-dynamic';
 
 // Submit Inspector Registration (Public application)
 export async function POST(request: NextRequest) {
+  // 1. Rate Limiting (5 per minute per IP)
+  const rateLimitError = checkRateLimit(request, 'inspector_register', RATE_LIMIT_TIERS.REGISTRATION);
+  if (rateLimitError) return rateLimitError;
+
+  // 2. CSRF Origin Verification
+  if (!verifyRequestOrigin(request)) {
+    return NextResponse.json({ success: false, error: 'Cross-site request blocked.' }, { status: 403 });
+  }
+
   try {
-    const body = await request.json();
+    const body = await request.json().catch(() => ({}));
     const {
       fullName,
       phone,
@@ -28,190 +51,200 @@ export async function POST(request: NextRequest) {
       userId,
     } = body;
 
-    if (!fullName || !phone || !email) {
+    const cleanFullName = sanitizeString(fullName, 100);
+    const cleanEmail = String(email || '').trim().toLowerCase();
+
+    if (!cleanFullName || !phone || !cleanEmail) {
       return NextResponse.json(
         { success: false, error: 'Full name, phone, and email are required.' },
         { status: 400 }
       );
     }
 
-    const supabase = createAdminClient();
+    // Phone validation
+    const phoneValidation = validateIndianPhone(String(phone));
+    if (!phoneValidation.isValid) {
+      return NextResponse.json(
+        { success: false, error: phoneValidation.error },
+        { status: 400 }
+      );
+    }
+    const cleanPhone = phoneValidation.normalized!;
 
-    // 1. Create or sync Supabase Auth User with password for Inspector Login
-    const cleanEmail = String(email).trim().toLowerCase();
-    let createdUserId: string | null = null;
+    // Email format check
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      return NextResponse.json(
+        { success: false, error: 'Please enter a valid email address.' },
+        { status: 400 }
+      );
+    }
 
+    // Password strength check if provided
     if (password) {
-      try {
-        const { data: authUser, error: authError } = await supabase.auth.admin.createUser({
-          email: cleanEmail,
-          password: String(password),
-          email_confirm: true,
-          user_metadata: {
-            name: String(fullName).trim(),
-            phone: String(phone).trim(),
-            role: 'INSPECTOR',
-            city: city || 'Bengaluru',
-            expYears: parseInt(expYears) || 5,
-          },
-        });
-
-        if (authUser?.user) {
-          createdUserId = authUser.user.id;
-        } else if (authError) {
-          console.warn('[API/inspector/register] Auth user creation notice:', authError.message);
-          // User might already exist in auth.users - lookup to update password and inspector role
-          const { data: listData } = await supabase.auth.admin.listUsers();
-          const existingUser = listData?.users?.find(
-            (u) => u.email?.toLowerCase() === cleanEmail
-          );
-
-          if (existingUser) {
-            createdUserId = existingUser.id;
-            await supabase.auth.admin.updateUserById(existingUser.id, {
-              password: String(password),
-              user_metadata: {
-                ...existingUser.user_metadata,
-                name: String(fullName).trim(),
-                phone: String(phone).trim(),
-                role: 'INSPECTOR',
-                city: city || 'Bengaluru',
-                expYears: parseInt(expYears) || 5,
-              },
-            });
-          }
-        }
-
-        // Upsert into public.profiles with role INSPECTOR
-        if (createdUserId) {
-          await supabase.from('profiles').upsert({
-            id: createdUserId,
-            email: cleanEmail,
-            name: String(fullName).trim(),
-            phone: String(phone).trim(),
-            role: 'INSPECTOR',
-            city: city || 'Bengaluru',
-            updated_at: new Date().toISOString(),
-          });
-        }
-      } catch (authErr) {
-        console.warn('[API/inspector/register] Error creating auth user:', authErr);
+      const pwdValidation = validatePasswordStrength(String(password));
+      if (!pwdValidation.isValid) {
+        return NextResponse.json(
+          { success: false, error: pwdValidation.error },
+          { status: 400 }
+        );
       }
     }
 
-    if (!createdUserId && userId) {
+    // PDF Magic Bytes & Signature Verification
+    if (certificationPdfData) {
+      const pdfValidation = validateBase64DataUrl(String(certificationPdfData), ['pdf'], 10 * 1024 * 1024);
+      if (!pdfValidation.isValid) {
+        return NextResponse.json(
+          { success: false, error: `Certification file rejected: ${pdfValidation.error}` },
+          { status: 400 }
+        );
+      }
+    }
+
+    const supabase = createAdminClient();
+
+    // 3. Security Fix: Account Takeover Prevention
+    // Check if user is already authenticated
+    const currentSessionUser = await getAuthenticatedUser();
+    let createdUserId: string | null = currentSessionUser?.id || null;
+
+    if (!createdUserId && password) {
+      // Check if user already exists in auth
+      const { data: listData } = await supabase.auth.admin.listUsers();
+      const existingUser = listData?.users?.find((u) => u.email?.toLowerCase() === cleanEmail);
+
+      if (existingUser) {
+        // DO NOT overwrite password! Require applicant to log in
+        return NextResponse.json(
+          {
+            success: false,
+            error: 'An account with this email already exists. Please log in before submitting your inspector application.',
+          },
+          { status: 409 }
+        );
+      }
+
+      // Create new user account safely
+      const { data: authUser, error: authError } = await supabase.auth.admin.createUser({
+        email: cleanEmail,
+        password: String(password),
+        email_confirm: true,
+        user_metadata: {
+          name: cleanFullName,
+          phone: cleanPhone,
+          role: 'CLIENT', // Initial role is CLIENT until admin approves registration
+          city: sanitizeString(city, 60) || 'Bengaluru',
+          expYears: parseInt(expYears) || 5,
+        },
+      });
+
+      if (authUser?.user) {
+        createdUserId = authUser.user.id;
+      } else if (authError) {
+        return safeErrorResponse(authError, 'Failed to create user account for registration.', {
+          status: 400,
+          logPrefix: 'API/inspector/register',
+        });
+      }
+    } else if (!createdUserId && userId && isUUID(userId)) {
       createdUserId = userId;
     }
 
-    // 2. Prepare full registration payload
-    const fullPayload: any = {
-      full_name: String(fullName).trim(),
-      phone: String(phone).trim(),
-      email: String(email).trim().toLowerCase(),
-      city: city || 'Bengaluru',
-      exp_years: parseInt(expYears) || 5,
-      oem_experience: oemExperience || null,
-      certifications: certifications || null,
-      certification_pdf_name: certificationPdfName || null,
-      certification_pdf_data: certificationPdfData || null,
-      specialization: specialization || 'Structural & Chassis Forensics',
-      gov_id_type: govIdType || 'Aadhaar Card',
-      license_no: licenseNo || aadhaarNo || null,
-      aadhaar_no: aadhaarNo || null,
+    // 4. Mask sensitive identification (Aadhaar / Gov ID) before storage
+    const rawAadhaar = aadhaarNo || licenseNo;
+    const maskedAadhaar = rawAadhaar ? maskAadhaar(String(rawAadhaar)) : null;
+    const cleanCity = sanitizeString(city, 60) || 'Bengaluru';
+
+    const fullPayload: Record<string, any> = {
+      full_name: cleanFullName,
+      phone: cleanPhone,
+      email: cleanEmail,
+      city: cleanCity,
+      exp_years: Math.min(Math.max(parseInt(expYears) || 5, 1), 50),
+      oem_experience: oemExperience ? sanitizeText(oemExperience, 500) : null,
+      certifications: certifications ? sanitizeText(certifications, 500) : null,
+      certification_pdf_name: certificationPdfName ? sanitizeString(certificationPdfName, 100) : null,
+      certification_pdf_data: certificationPdfData ? String(certificationPdfData).slice(0, 500000) : null,
+      specialization: sanitizeString(specialization, 100) || 'Structural & Chassis Forensics',
+      gov_id_type: sanitizeString(govIdType, 50) || 'Aadhaar Card',
+      license_no: maskedAadhaar,
+      aadhaar_no: maskedAadhaar,
       aadhaar_verified: Boolean(aadhaarVerified),
-      aadhaar_ref: aadhaarRef || null,
-      tools_owned: Array.isArray(toolsOwned) ? toolsOwned : [],
+      aadhaar_ref: aadhaarRef ? sanitizeString(aadhaarRef, 50) : null,
+      tools_owned: Array.isArray(toolsOwned) ? toolsOwned.map((t) => sanitizeString(t, 50)) : [],
       status: 'PENDING',
       user_id: createdUserId,
     };
 
-    let { data: inserted, error } = await supabase
+    const { data: inserted, error: insertError } = await supabase
       .from('inspector_registrations')
       .insert(fullPayload)
       .select('id')
       .single();
 
-    // Fallback if specific custom columns don't exist in Supabase table
-    if (error) {
-      console.warn('[API/inspector/register] Primary insert failed, falling back to schema-compatible payload:', error.message);
-
-      const verificationMeta = JSON.stringify({
-        aadhaar_no: aadhaarNo,
-        aadhaar_verified: aadhaarVerified,
-        aadhaar_ref: aadhaarRef,
-        certification_pdf_name: certificationPdfName,
-        certification_pdf_data: certificationPdfData ? certificationPdfData.slice(0, 500000) : null,
+    if (insertError) {
+      return safeErrorResponse(insertError, 'Failed to record inspector registration.', {
+        status: 500,
+        logPrefix: 'API/inspector/register',
       });
-
-      const fallbackPayload: any = {
-        full_name: String(fullName).trim(),
-        phone: String(phone).trim(),
-        email: String(email).trim().toLowerCase(),
-        city: city || 'Bengaluru',
-        exp_years: parseInt(expYears) || 5,
-        oem_experience: oemExperience || null,
-        certifications: certifications || (certificationPdfName ? `Attached: ${certificationPdfName}` : null),
-        specialization: specialization || 'Structural & Chassis Forensics',
-        gov_id_type: govIdType || 'Aadhaar Card',
-        license_no: licenseNo || aadhaarNo || null,
-        tools_owned: Array.isArray(toolsOwned) ? toolsOwned : [],
-        status: 'PENDING',
-        admin_notes: `[VERIFIED_META]${verificationMeta}`,
-        user_id: createdUserId,
-      };
-
-      const fallbackRes = await supabase
-        .from('inspector_registrations')
-        .insert(fallbackPayload)
-        .select('id')
-        .single();
-
-      if (fallbackRes.error) {
-        console.error('[API/inspector/register] Fallback insert error:', fallbackRes.error);
-        return NextResponse.json(
-          { success: false, error: fallbackRes.error.message },
-          { status: 500 }
-        );
-      }
-
-      inserted = fallbackRes.data;
     }
+
+    // 5. Audit Log Registration
+    await logAuditEvent({
+      eventType: 'INSPECTOR_REGISTERED',
+      userId: createdUserId,
+      resourceType: 'inspector_registrations',
+      resourceId: inserted?.id,
+      ipAddress: getClientIP(request),
+      details: { email: cleanEmail, city: cleanCity },
+    });
 
     return NextResponse.json({
       success: true,
       id: inserted?.id || `REG-${Date.now().toString().slice(-4)}`,
     });
-  } catch (err: any) {
-    console.error('[API/inspector/register] Unexpected error:', err);
-    return NextResponse.json(
-      { success: false, error: err?.message || 'Server error submitting application.' },
-      { status: 500 }
-    );
+  } catch (err) {
+    return safeErrorResponse(err, 'Server error submitting application.', {
+      status: 500,
+      logPrefix: 'API/inspector/register',
+    });
   }
 }
 
-// Get all Inspector Registrations (For Admin Portal)
-export async function GET() {
+// Get all Inspector Registrations (Strictly Admin only)
+export async function GET(request: NextRequest) {
+  // 1. Rate Limiting
+  const rateLimitError = checkRateLimit(request, 'inspector_registrations_get', RATE_LIMIT_TIERS.ADMIN);
+  if (rateLimitError) return rateLimitError;
+
+  // 2. Strict Server-Side Admin RBAC Check
+  const authCheck = await requireAuth(request, ['ADMIN']);
+  if (!authCheck.authenticated) {
+    return authCheck.response!;
+  }
+
   try {
     const supabase = createAdminClient();
     const { data, error } = await supabase
       .from('inspector_registrations')
       .select('*')
-      .order('created_at', { ascending: false });
+      .order('created_at', { ascending: false })
+      .limit(100);
 
     if (error) {
-      console.error('[API/inspector/register] Supabase get error:', error);
-      return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+      return safeErrorResponse(error, 'Failed to fetch registrations.', {
+        status: 500,
+        logPrefix: 'API/inspector/register',
+      });
     }
 
-    // Process and restore any metadata stored in admin_notes
     const processed = (data || []).map((item: any) => {
       let meta: any = {};
       if (item.admin_notes && item.admin_notes.startsWith('[VERIFIED_META]')) {
         try {
           meta = JSON.parse(item.admin_notes.replace('[VERIFIED_META]', ''));
         } catch {
-          // ignore parse error
+          // ignore
         }
       }
 
@@ -219,7 +252,7 @@ export async function GET() {
         ...item,
         certification_pdf_name: item.certification_pdf_name || meta.certification_pdf_name,
         certification_pdf_data: item.certification_pdf_data || meta.certification_pdf_data,
-        aadhaar_no: item.aadhaar_no || meta.aadhaar_no,
+        aadhaar_no: item.aadhaar_no || (meta.aadhaar_no ? maskAadhaar(meta.aadhaar_no) : null),
         aadhaar_verified: item.aadhaar_verified ?? meta.aadhaar_verified,
         aadhaar_ref: item.aadhaar_ref || meta.aadhaar_ref,
         admin_notes: item.admin_notes?.startsWith('[VERIFIED_META]') ? null : item.admin_notes,
@@ -227,19 +260,33 @@ export async function GET() {
     });
 
     return NextResponse.json({ success: true, registrations: processed });
-  } catch (err: any) {
-    console.error('[API/inspector/register] Unexpected error:', err);
-    return NextResponse.json(
-      { success: false, error: err?.message || 'Server error fetching registrations.' },
-      { status: 500 }
-    );
+  } catch (err) {
+    return safeErrorResponse(err, 'Server error fetching registrations.', {
+      status: 500,
+      logPrefix: 'API/inspector/register',
+    });
   }
 }
 
-// Update Inspector Registration Status (Approve/Reject by Admin)
+// Update Inspector Registration Status (Approve/Reject - Strictly Admin only)
 export async function PATCH(request: NextRequest) {
+  // 1. Rate Limiting
+  const rateLimitError = checkRateLimit(request, 'inspector_registrations_patch', RATE_LIMIT_TIERS.ADMIN);
+  if (rateLimitError) return rateLimitError;
+
+  // 2. CSRF Origin Verification
+  if (!verifyRequestOrigin(request)) {
+    return NextResponse.json({ success: false, error: 'Cross-site request blocked.' }, { status: 403 });
+  }
+
+  // 3. Strict Server-Side Admin RBAC Check
+  const authCheck = await requireAuth(request, ['ADMIN']);
+  if (!authCheck.authenticated || !authCheck.user) {
+    return authCheck.response!;
+  }
+
   try {
-    const body = await request.json();
+    const body = await request.json().catch(() => ({}));
     const { id, status, adminNotes, assignedTechId } = body;
 
     if (!id || !status) {
@@ -249,14 +296,18 @@ export async function PATCH(request: NextRequest) {
       );
     }
 
+    if (!['APPROVED', 'REJECTED', 'PENDING'].includes(status)) {
+      return NextResponse.json({ success: false, error: 'Invalid status value.' }, { status: 400 });
+    }
+
     const supabase = createAdminClient();
-    const payload: any = {
+    const payload: Record<string, any> = {
       status,
-      admin_notes: adminNotes || (status === 'APPROVED' ? 'Approved by Admin' : 'Rejected by Admin'),
+      admin_notes: sanitizeText(adminNotes, 500) || (status === 'APPROVED' ? 'Approved by Admin' : 'Rejected by Admin'),
       updated_at: new Date().toISOString(),
     };
     if (assignedTechId) {
-      payload.assigned_inspector_id = assignedTechId;
+      payload.assigned_inspector_id = sanitizeString(assignedTechId, 50);
     }
 
     const { error } = await supabase
@@ -265,11 +316,13 @@ export async function PATCH(request: NextRequest) {
       .eq('id', id);
 
     if (error) {
-      console.error('[API/inspector/register] Supabase update error:', error);
-      return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+      return safeErrorResponse(error, 'Failed to update registration status.', {
+        status: 500,
+        logPrefix: 'API/inspector/register',
+      });
     }
 
-    // When approved, promote user profile and auth metadata
+    // When approved, promote user profile and auth metadata to INSPECTOR
     if (status === 'APPROVED' && assignedTechId) {
       try {
         const { data: reg } = await supabase
@@ -297,16 +350,26 @@ export async function PATCH(request: NextRequest) {
           });
         }
       } catch (promoteErr) {
-        console.warn('[API/inspector/register] Note promoting user profile on approval:', promoteErr);
+        console.warn('[API/inspector/register] Promotion notice:', promoteErr);
       }
     }
 
+    // 4. Audit Log Approval/Rejection
+    await logAuditEvent({
+      eventType: status === 'APPROVED' ? 'INSPECTOR_APPROVED' : 'INSPECTOR_REJECTED',
+      userId: authCheck.user.id,
+      userRole: authCheck.user.role,
+      resourceType: 'inspector_registrations',
+      resourceId: id,
+      ipAddress: getClientIP(request),
+      details: { status, assignedTechId },
+    });
+
     return NextResponse.json({ success: true });
-  } catch (err: any) {
-    console.error('[API/inspector/register] Unexpected error:', err);
-    return NextResponse.json(
-      { success: false, error: err?.message || 'Server error updating registration.' },
-      { status: 500 }
-    );
+  } catch (err) {
+    return safeErrorResponse(err, 'Server error updating registration.', {
+      status: 500,
+      logPrefix: 'API/inspector/register',
+    });
   }
 }

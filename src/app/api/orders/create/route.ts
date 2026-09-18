@@ -1,14 +1,46 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { findMatchingTechnician } from '@/lib/dispatch/autoAssign';
+import { getAuthenticatedUser } from '@/lib/security/auth';
+import { checkRateLimit, RATE_LIMIT_TIERS, getClientIP } from '@/lib/security/rateLimit';
+import { verifyRequestOrigin } from '@/lib/security/csrfCors';
+import { safeErrorResponse } from '@/lib/security/errors';
+import { logAuditEvent } from '@/lib/security/audit';
+import {
+  validateVehicleRegNo,
+  validateVIN,
+  validateIndianPhone,
+  sanitizeString,
+  sanitizeText,
+} from '@/lib/security/validation';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(request: NextRequest) {
+  // 1. Rate Limiting (20 requests / min per IP)
+  const rateLimitError = checkRateLimit(request, 'order_create', RATE_LIMIT_TIERS.ORDERS);
+  if (rateLimitError) return rateLimitError;
+
+  // 2. CSRF Origin Verification
+  if (!verifyRequestOrigin(request)) {
+    return NextResponse.json(
+      { success: false, error: 'Cross-site request blocked.' },
+      { status: 403 }
+    );
+  }
+
+  // 3. Zero-Trust Authentication Check (Prevents IDOR & Unauthenticated Orders)
+  const authUser = await getAuthenticatedUser();
+  if (!authUser) {
+    return NextResponse.json(
+      { success: false, error: 'Authentication required. Please sign in to place an inspection order.' },
+      { status: 401 }
+    );
+  }
+
   try {
-    const body = await request.json();
+    const body = await request.json().catch(() => ({}));
     const {
-      clientId,
       vehicleName,
       regNo,
       vin,
@@ -23,43 +55,112 @@ export async function POST(request: NextRequest) {
       price,
     } = body;
 
-    if (!clientId || !vehicleName || !regNo || !city) {
+    // 4. Input Sanitization & Validation
+    const cleanVehicleName = sanitizeString(vehicleName, 100);
+    const cleanCity = sanitizeString(city, 60);
+
+    if (!cleanVehicleName || !regNo || !cleanCity) {
       return NextResponse.json(
-        { success: false, error: 'Client ID, vehicle name, registration number, and city are required.' },
+        { success: false, error: 'Vehicle name, registration number, and city are required.' },
         { status: 400 }
       );
     }
 
+    // Validate Registration Number
+    const regValidation = validateVehicleRegNo(String(regNo));
+    if (!regValidation.isValid) {
+      return NextResponse.json(
+        { success: false, error: regValidation.error },
+        { status: 400 }
+      );
+    }
+    const cleanRegNo = regValidation.normalized!;
+
+    // Optional VIN Validation
+    let cleanVin: string | null = null;
+    if (vin && String(vin).trim()) {
+      const vinValidation = validateVIN(String(vin));
+      if (!vinValidation.isValid) {
+        return NextResponse.json(
+          { success: false, error: vinValidation.error },
+          { status: 400 }
+        );
+      }
+      cleanVin = vinValidation.normalized!;
+    }
+
+    // Optional Seller Phone Validation
+    let cleanSellerPhone = '';
+    if (sellerPhone && String(sellerPhone).trim()) {
+      const phoneValidation = validateIndianPhone(String(sellerPhone));
+      if (!phoneValidation.isValid) {
+        return NextResponse.json(
+          { success: false, error: phoneValidation.error },
+          { status: 400 }
+        );
+      }
+      cleanSellerPhone = phoneValidation.normalized!;
+    }
+
+    // Whitelist Tier & Price
+    const allowedTiers = ['STANDARD', 'PRO', 'LUXURY'] as const;
+    const validatedTier = allowedTiers.includes(tier) ? tier : 'PRO';
+    const validatedPrice = typeof price === 'number' && price > 0 && price < 50000 ? Math.round(price) : 2999;
+
     const supabase = createAdminClient();
 
-    // 1. Generate Order Number
-    const cityCode = city.substring(0, 3).toUpperCase();
+    // 5. Anti-Fraud: Duplicate Active Booking Prevention
+    let duplicateQuery = supabase
+      .from('inspection_orders')
+      .select('id, order_no, status')
+      .in('status', ['BOOKED', 'IN_PROGRESS'])
+      .eq('reg_no', cleanRegNo);
+
+    const { data: existingActive } = await duplicateQuery.maybeSingle();
+    if (existingActive) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: `An active inspection order (${existingActive.order_no}) is already in progress for registration ${cleanRegNo}. Duplicate active bookings are prohibited.`,
+        },
+        { status: 409 }
+      );
+    }
+
+    // 6. Generate Secure Order Number
+    const cityCode = cleanCity.substring(0, 3).toUpperCase();
     const orderNo = `CC-${cityCode}-${Math.floor(1000 + Math.random() * 9000)}`;
 
-    // 2. Format rich location pin
+    // 7. Format Location
+    const cleanDealer = sanitizeString(dealerName, 100);
+    const cleanLandmark = sanitizeString(landmark, 150);
+    const cleanLocationPin = sanitizeString(locationPin, 200);
+
     const locationParts = [
-      dealerName ? `Dealer: ${dealerName}` : null,
-      landmark || locationPin || null,
+      cleanDealer ? `Dealer: ${cleanDealer}` : null,
+      cleanLandmark || cleanLocationPin || null,
       latitude && longitude ? `GPS: ${Number(latitude).toFixed(4)}, ${Number(longitude).toFixed(4)}` : null,
     ].filter(Boolean);
-    const formattedLocation = locationParts.length > 0 ? locationParts.join(' • ') : (locationPin || city);
+    const formattedLocation = locationParts.length > 0 ? locationParts.join(' • ') : (cleanLocationPin || cleanCity);
 
-    // 3. AUTOMATIC SAME-LOCATION DISPATCH
-    // Look up an active certified technician registered in this exact city
-    const matchedTechnician = await findMatchingTechnician(city);
+    // 8. Automatic Local Dispatch
+    const matchedTechnician = await findMatchingTechnician(cleanCity);
 
-    const orderPayload: any = {
+    // Strictly enforce clientId from authenticated session (IDOR prevention)
+    const effectiveClientId = authUser.role === 'ADMIN' && body.clientId ? body.clientId : authUser.id;
+
+    const orderPayload = {
       order_no: orderNo,
-      client_id: clientId,
+      client_id: effectiveClientId,
       inspector_id: matchedTechnician?.id || null,
-      vehicle_name: vehicleName,
-      reg_no: regNo,
-      vin: vin || null,
-      city: city,
+      vehicle_name: cleanVehicleName,
+      reg_no: cleanRegNo,
+      vin: cleanVin,
+      city: cleanCity,
       location_pin: formattedLocation,
-      seller_phone: sellerPhone || '',
-      tier: tier || 'PRO',
-      price: price || 2999,
+      seller_phone: cleanSellerPhone,
+      tier: validatedTier,
+      price: validatedPrice,
       status: 'BOOKED',
     };
 
@@ -70,17 +171,16 @@ export async function POST(request: NextRequest) {
       .single();
 
     if (insertError) {
-      console.error('[API/orders/create] Supabase insert error:', insertError);
-      return NextResponse.json(
-        { success: false, error: insertError.message },
-        { status: 500 }
-      );
+      return safeErrorResponse(insertError, 'Failed to create inspection order.', {
+        status: 500,
+        logPrefix: 'API/orders/create',
+      });
     }
 
-    // Initialize report_dossiers with initial service metadata
-    const serviceMeta: any = {
-      dealer_name: dealerName || null,
-      landmark: landmark || null,
+    // Initialize report_dossiers
+    const serviceMeta = {
+      dealer_name: cleanDealer || null,
+      landmark: cleanLandmark || null,
       latitude: latitude ? Number(latitude) : null,
       longitude: longitude ? Number(longitude) : null,
       payment_status: 'PENDING',
@@ -101,8 +201,19 @@ export async function POST(request: NextRequest) {
           checklist: {},
           photos: [],
         },
-        inspector_notes: 'Booking logged. Dispatching field specialist to vehicle location.',
+        inspector_notes: sanitizeText('Booking logged. Dispatching field specialist to vehicle location.'),
       }, { onConflict: 'order_id' });
+
+    // 9. Log Audit Event
+    await logAuditEvent({
+      eventType: 'ORDER_CREATED',
+      userId: authUser.id,
+      userRole: authUser.role,
+      resourceType: 'inspection_orders',
+      resourceId: insertedOrder.id,
+      ipAddress: getClientIP(request),
+      details: { orderNo, vehicleName: cleanVehicleName, regNo: cleanRegNo },
+    });
 
     return NextResponse.json({
       success: true,
@@ -118,13 +229,12 @@ export async function POST(request: NextRequest) {
         : null,
       message: matchedTechnician
         ? `Order placed and automatically dispatched to ${matchedTechnician.name} (${matchedTechnician.city} Field Specialist).`
-        : `Order placed. Standing by for local technician dispatch in ${city}.`,
+        : `Order placed. Standing by for local technician dispatch in ${cleanCity}.`,
     });
-  } catch (err: any) {
-    console.error('[API/orders/create] Unexpected server error:', err);
-    return NextResponse.json(
-      { success: false, error: err?.message || 'Server error creating order.' },
-      { status: 500 }
-    );
+  } catch (err) {
+    return safeErrorResponse(err, 'Server error creating order.', {
+      status: 500,
+      logPrefix: 'API/orders/create',
+    });
   }
 }

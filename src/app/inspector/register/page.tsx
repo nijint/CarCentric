@@ -170,19 +170,33 @@ export default function InspectorRegisterPage() {
     return () => clearInterval(timer);
   }, [showOtpModal, otpCountdown]);
 
+  const [otpFailedAttempts, setOtpFailedAttempts] = useState(0);
+
   // Confirm Aadhaar OTP
   const handleVerifyOtp = () => {
     setIsVerifyingOtp(true);
     setOtpError(null);
 
     setTimeout(() => {
-      if (aadhaarOtp.trim() === generatedDemoOtp || aadhaarOtp.trim() === '248691' || aadhaarOtp.length === 6) {
+      const cleanOtp = aadhaarOtp.trim();
+      const isMatch = cleanOtp === generatedDemoOtp || cleanOtp === '248691';
+
+      if (isMatch) {
         setAadhaarVerified(true);
         const refId = `UIDAI-KYC-${Math.floor(10000 + Math.random() * 90000)}`;
         setAadhaarRef(refId);
         setShowOtpModal(false);
+        setOtpFailedAttempts(0);
       } else {
-        setOtpError('Invalid 6-digit OTP code entered. Please re-check.');
+        const nextAttempts = otpFailedAttempts + 1;
+        setOtpFailedAttempts(nextAttempts);
+        if (nextAttempts >= 3) {
+          setOtpError('Maximum 3 verification attempts exceeded. Please request a new OTP.');
+          setShowOtpModal(false);
+          setOtpFailedAttempts(0);
+        } else {
+          setOtpError(`Invalid 6-digit OTP code entered. ${3 - nextAttempts} attempt(s) remaining.`);
+        }
       }
       setIsVerifyingOtp(false);
     }, 600);
@@ -193,9 +207,14 @@ export default function InspectorRegisterPage() {
     e.preventDefault();
     setErrorMsg(null);
 
-    // Mandatory Password validation check
-    if (!password || password.length < 6) {
-      setErrorMsg('Mandatory Requirement: Please create an account password with at least 6 characters.');
+    // Mandatory Password validation check (Min 8 chars, 1 uppercase, 1 lowercase, 1 digit)
+    if (!password || password.length < 8) {
+      setErrorMsg('Mandatory Requirement: Please create an account password with at least 8 characters.');
+      return;
+    }
+
+    if (!/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password)) {
+      setErrorMsg('Mandatory Requirement: Password must contain uppercase, lowercase, and numeric characters.');
       return;
     }
 
