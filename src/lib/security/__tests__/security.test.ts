@@ -1,3 +1,5 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
 import {
   validateIndianPhone,
   validateVehicleRegNo,
@@ -6,8 +8,13 @@ import {
   sanitizeString,
   sanitizeText,
   isUUID,
-} from '../validation';
-import { validateFileBuffer, validateBase64DataUrl } from '../fileUpload';
+} from '../validation.ts';
+import { validateFileBuffer, validateBase64DataUrl } from '../fileUpload.ts';
+
+const expect = (actual: unknown) => ({
+  toBe: (expected: unknown) => assert.strictEqual(actual, expected),
+  toEqual: (expected: unknown) => assert.deepStrictEqual(actual, expected),
+});
 
 describe('CarCentric Production Security Suite', () => {
   describe('1. Phone Number Validation', () => {

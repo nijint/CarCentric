@@ -4,7 +4,7 @@ import { requireAuth } from '@/lib/security/auth';
 import { checkRateLimit, RATE_LIMIT_TIERS } from '@/lib/security/rateLimit';
 import { verifyRequestOrigin } from '@/lib/security/csrfCors';
 import { safeErrorResponse } from '@/lib/security/errors';
-import { sanitizeString, isUUID } from '@/lib/security/validation';
+import { sanitizeString } from '@/lib/security/validation';
 
 export const dynamic = 'force-dynamic';
 

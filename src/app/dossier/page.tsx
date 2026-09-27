@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useState, useEffect, Suspense } from 'react';
-import { useSearchParams, useRouter } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { createClient } from '@/lib/supabase/client';
 
@@ -97,7 +97,6 @@ function getPaintEvaluation(microns: number) {
 function DossierContent() {
   const searchParams = useSearchParams();
   const orderId = searchParams.get('id');
-  const router = useRouter();
   const { user } = useAuth();
 
   const isBackToAdmin = user?.role === 'admin';

@@ -52,16 +52,6 @@ function FieldWorkspaceContent() {
   const [assignedDispatches, setAssignedDispatches] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
-  if (user && user.role === 'buyer') {
-    return (
-      <div className="w-full min-h-[calc(100vh-5rem)] flex flex-col items-center justify-center p-6 text-center">
-        <span className="material-symbols-outlined text-primary text-[48px] animate-spin mb-4">sync</span>
-        <h2 className="text-xl font-bold text-on-surface">Redirecting to Your Buyer Dashboard...</h2>
-        <p className="text-sm text-on-surface-variant mt-2">Field workspace is reserved for diagnostic technicians.</p>
-      </div>
-    );
-  }
-
   // Active Audit Section
   const [activeSection, setActiveSection] = useState<'paint' | 'obd' | 'chassis' | 'photos' | 'verdict'>('paint');
 
@@ -413,6 +403,16 @@ function FieldWorkspaceContent() {
       setPublishing(false);
     }
   };
+
+  if (user && user.role === 'buyer') {
+    return (
+      <div className="w-full min-h-[calc(100vh-5rem)] flex flex-col items-center justify-center p-6 text-center">
+        <span className="material-symbols-outlined text-primary text-[48px] animate-spin mb-4">sync</span>
+        <h2 className="text-xl font-bold text-on-surface">Redirecting to Your Buyer Dashboard...</h2>
+        <p className="text-sm text-on-surface-variant mt-2">Field workspace is reserved for diagnostic technicians.</p>
+      </div>
+    );
+  }
 
   return (
     <div className="w-full min-h-screen bg-surface py-space-md px-gutter-desktop">

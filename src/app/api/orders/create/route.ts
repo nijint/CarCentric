@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { findMatchingTechnician } from '@/lib/dispatch/autoAssign';
 import { getAuthenticatedUser } from '@/lib/security/auth';
 import { checkRateLimit, RATE_LIMIT_TIERS, getClientIP } from '@/lib/security/rateLimit';
 import { verifyRequestOrigin } from '@/lib/security/csrfCors';

@@ -4,7 +4,6 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth, InspectorRegistration } from '@/context/AuthContext';
-import { createClient } from '@/lib/supabase/client';
 
 interface DbOrder {
   id: string;
@@ -73,16 +72,6 @@ export default function AdminPortalPage() {
 
   const [profiles, setProfiles] = useState<DbProfile[]>([]);
   const [loadingData, setLoadingData] = useState(true);
-
-  if (!isAdmin) {
-    return (
-      <div className="w-full min-h-[calc(100vh-5rem)] flex flex-col items-center justify-center p-6 text-center">
-        <span className="material-symbols-outlined text-amber-800 text-[48px] animate-spin mb-4">sync</span>
-        <h2 className="text-xl font-bold text-on-surface">Restricted Operations Console</h2>
-        <p className="text-sm text-on-surface-variant mt-2">Checking administrator permissions and routing...</p>
-      </div>
-    );
-  }
 
   // Load real data directly via Admin API (bypasses client-side RLS)
   useEffect(() => {
@@ -157,6 +146,16 @@ export default function AdminPortalPage() {
       loadData();
     }
   }, [isAdmin, getInspectorRegistrations]);
+
+  if (!isAdmin) {
+    return (
+      <div className="w-full min-h-[calc(100vh-5rem)] flex flex-col items-center justify-center p-6 text-center">
+        <span className="material-symbols-outlined text-amber-800 text-[48px] animate-spin mb-4">sync</span>
+        <h2 className="text-xl font-bold text-on-surface">Restricted Operations Console</h2>
+        <p className="text-sm text-on-surface-variant mt-2">Checking administrator permissions and routing...</p>
+      </div>
+    );
+  }
 
   const handleApprove = async (regId: string) => {
     setActionLoading(regId);
@@ -316,10 +315,10 @@ export default function AdminPortalPage() {
         setOrders((prev) => prev.filter((o) => o.id !== orderId));
         setDispatchMessage(`Order ${orderNo} (${vehicleName}) deleted successfully.`);
       } else {
-        alert(json.error || 'Failed to delete order.');
+        setDispatchMessage(json.error ? `Error deleting order: ${json.error}` : 'Failed to delete order.');
       }
-    } catch (err: any) {
-      alert('Network error while deleting order.');
+    } catch {
+      setDispatchMessage('Network error occurred while attempting to delete order.');
     }
   };
 
