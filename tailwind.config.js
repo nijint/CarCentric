@@ -78,18 +78,18 @@ module.exports = {
         'margin-desktop': '3.0rem'
       },
       fontFamily: {
-        'headline-lg': ['Inter', 'sans-serif'],
-        'label-mono-md': ['Space Mono', 'monospace'],
-        'label-mono-lg': ['Space Mono', 'monospace'],
-        'label-mono-sm': ['Space Mono', 'monospace'],
-        'body-sm': ['Inter', 'sans-serif'],
-        'headline-sm': ['Inter', 'sans-serif'],
-        'body-md': ['Inter', 'sans-serif'],
-        'headline-display': ['Inter', 'sans-serif'],
-        'body-lg': ['Inter', 'sans-serif'],
-        'headline-display-mobile': ['Inter', 'sans-serif'],
-        'headline-lg-mobile': ['Inter', 'sans-serif'],
-        'headline-md': ['Inter', 'sans-serif']
+        'headline-lg': ['var(--font-inter)', 'Inter', 'sans-serif'],
+        'label-mono-md': ['var(--font-space-mono)', 'Space Mono', 'monospace'],
+        'label-mono-lg': ['var(--font-space-mono)', 'Space Mono', 'monospace'],
+        'label-mono-sm': ['var(--font-space-mono)', 'Space Mono', 'monospace'],
+        'body-sm': ['var(--font-inter)', 'Inter', 'sans-serif'],
+        'headline-sm': ['var(--font-inter)', 'Inter', 'sans-serif'],
+        'body-md': ['var(--font-inter)', 'Inter', 'sans-serif'],
+        'headline-display': ['var(--font-inter)', 'Inter', 'sans-serif'],
+        'body-lg': ['var(--font-inter)', 'Inter', 'sans-serif'],
+        'headline-display-mobile': ['var(--font-inter)', 'Inter', 'sans-serif'],
+        'headline-lg-mobile': ['var(--font-inter)', 'Inter', 'sans-serif'],
+        'headline-md': ['var(--font-inter)', 'Inter', 'sans-serif']
       },
       fontSize: {
         'headline-lg': ['2.25rem', { lineHeight: '2.75rem', letterSpacing: '-0.025em', fontWeight: '700' }],

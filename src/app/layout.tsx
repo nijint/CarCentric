@@ -30,7 +30,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${inter.variable} ${spaceMono.variable}`}>
-      <body className="bg-surface font-body-md text-on-surface antialiased flex flex-col min-h-screen">
+      <body className={`${inter.className} bg-surface font-body-md text-on-surface antialiased flex flex-col min-h-screen`}>
         <AuthProvider>
           <Header />
           <main className="w-full pt-16 sm:pt-20 pb-16 lg:pb-0 bg-surface flex-1">{children}</main>
